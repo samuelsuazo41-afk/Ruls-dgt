@@ -1,0 +1,178 @@
+{
+  "nota": "Reglas provisionales reconciliadas con zonas de la maqueta final; pendiente manual DGT de Samuel.",
+  "puntuacion": {
+    "nota": "capa provisional de las fichas v0.5; pendiente visto bueno de Samuel",
+    "saldo_puntos": {
+      "general": 12,
+      "maximo": 15,
+      "novel": 8
+    }
+  },
+  "reglas": [
+    {
+      "id": "glorietas",
+      "nombre": "Glorietas: ceda al entrar, carril según salida, intermitente al salir",
+      "zonas": [
+        "anillo_interior",
+        "centro_plaza_rio",
+        "manzanas_ne",
+        "manzanas_no",
+        "manzanas_se_comercial"
+      ]
+    },
+    {
+      "id": "velocidad",
+      "nombre": "Velocidad por zona: 20 casco/parque, 30 cuadrícula/centro, 50 anillo interior/montaña, 100 anillo exterior autovía (?)",
+      "zonas": [
+        "anillo_interior",
+        "autovia_exterior",
+        "centro_plaza_rio",
+        "manzanas_ne",
+        "manzanas_no",
+        "manzanas_se_comercial",
+        "montana_norte",
+        "parque_sur_devesa"
+      ]
+    },
+    {
+      "id": "prioridad_derecha",
+      "nombre": "Prioridad a la derecha sin señalizar",
+      "zonas": [
+        "manzanas_no"
+      ]
+    },
+    {
+      "id": "semaforos",
+      "nombre": "Semáforos y giros en cuadrícula",
+      "zonas": [
+        "manzanas_ne",
+        "manzanas_se_comercial"
+      ]
+    },
+    {
+      "id": "peatones",
+      "nombre": "Pasos de peatones y zonas de plataforma compartida",
+      "zonas": [
+        "centro_plaza_rio",
+        "manzanas_no",
+        "manzanas_se_comercial",
+        "parque_sur_devesa"
+      ]
+    },
+    {
+      "id": "ciclistas",
+      "nombre": "Ciclistas: distancia lateral al adelantar",
+      "zonas": [
+        "centro_plaza_rio",
+        "parque_sur_devesa"
+      ]
+    },
+    {
+      "id": "incorporacion",
+      "nombre": "Incorporación y salida del anillo con carriles de aceleración/deceleración",
+      "zonas": [
+        "anillo_interior",
+        "autovia_exterior"
+      ]
+    },
+    {
+      "id": "cambio_carril",
+      "nombre": "Cambio de carril con intermitente y espejos",
+      "zonas": [
+        "anillo_interior",
+        "centro_plaza_rio"
+      ]
+    },
+    {
+      "id": "adelantamiento",
+      "nombre": "Adelantamiento prohibido en serpentina y puentes",
+      "zonas": [
+        "centro_plaza_rio",
+        "montana_norte"
+      ]
+    },
+    {
+      "id": "distancia_seguridad",
+      "nombre": "Distancia de seguridad en pendiente y anillo",
+      "zonas": [
+        "anillo_interior",
+        "montana_norte"
+      ]
+    },
+    {
+      "id": "ceda_el_paso",
+      "nombre": "Ceda el paso en puentes estrechos",
+      "zonas": [
+        "centro_plaza_rio"
+      ]
+    },
+    {
+      "id": "detencion_prohibida",
+      "nombre": "No detenerse sobre puentes ni en rotonda",
+      "zonas": [
+        "centro_plaza_rio"
+      ]
+    },
+    {
+      "id": "estacionamiento",
+      "nombre": "Estacionamiento en zonas P del anillo y calles del casco",
+      "zonas": [
+        "anillo_interior",
+        "manzanas_no",
+        "manzanas_se_comercial"
+      ]
+    },
+    {
+      "id": "carga_descarga",
+      "nombre": "Carga y descarga en zona comercial",
+      "zonas": [
+        "manzanas_se_comercial"
+      ]
+    },
+    {
+      "id": "senalizacion",
+      "nombre": "Leer preseñalización de glorieta y límites",
+      "zonas": [
+        "anillo_interior",
+        "centro_plaza_rio"
+      ]
+    },
+    {
+      "id": "giros",
+      "nombre": "Giros a izquierda/derecha en cruces semaforizados",
+      "zonas": [
+        "manzanas_ne"
+      ]
+    },
+    {
+      "id": "incorporacion_derecha",
+      "nombre": "Incorporación por la derecha: carril de aceleración, ceda, igualar velocidad",
+      "zonas": [
+        "autovia_exterior",
+        "superrotonda_este"
+      ]
+    },
+    {
+      "id": "incorporacion_izquierda",
+      "nombre": "Incorporación por la izquierda (NE): carril de aceleración a la izquierda, espejos y hueco",
+      "zonas": [
+        "autovia_exterior"
+      ]
+    },
+    {
+      "id": "salida_autovia",
+      "nombre": "Salida de autovía: preseñalización, carril de deceleración, no frenar en el tronco",
+      "zonas": [
+        "autovia_exterior",
+        "superrotonda_este"
+      ]
+    },
+    {
+      "id": "adelantamiento_autovia",
+      "nombre": "Adelantamiento en autovía 2+2/3+3: carril izquierdo solo para adelantar, retorno a la derecha",
+      "zonas": [
+        "autovia_exterior"
+      ]
+    }
+  ]
+}
