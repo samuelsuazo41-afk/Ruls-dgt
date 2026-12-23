@@ -1,0 +1,79 @@
+{
+  "nota": "Señalización deducida de la maqueta final; afinar con manual DGT.",
+  "vertical": [
+    {
+      "tipo": "ceda_el_paso",
+      "donde": "entradas rotondas interiores y superrotonda"
+    },
+    {
+      "tipo": "preseñalizacion_glorieta",
+      "donde": "avenidas diagonales y brazo oeste superrotonda"
+    },
+    {
+      "tipo": "limite_20",
+      "donde": "zona escolar SO y parque sur"
+    },
+    {
+      "tipo": "limite_30",
+      "donde": "manzanas residenciales"
+    },
+    {
+      "tipo": "limite_50",
+      "donde": "anillo interior y avenidas"
+    },
+    {
+      "tipo": "limite_100",
+      "donde": "anillo exterior autovía (? 120)"
+    },
+    {
+      "tipo": "preseñalizacion_salida_autovia",
+      "donde": "enlaces O, SO, S, SE, NE"
+    },
+    {
+      "tipo": "incorporacion_izquierda",
+      "donde": "enlace NE"
+    },
+    {
+      "tipo": "paso_peatones",
+      "donde": "cruces manzanas y puentes"
+    },
+    {
+      "tipo": "zona_escolar",
+      "donde": "SO"
+    },
+    {
+      "tipo": "carga_descarga",
+      "donde": "polígono SO y comercial SE"
+    },
+    {
+      "tipo": "parking",
+      "donde": "oeste, sur, estadio"
+    },
+    {
+      "tipo": "area_servicio",
+      "donde": "SE bajo superrotonda"
+    }
+  ],
+  "horizontal": [
+    {
+      "tipo": "pasos_cebra",
+      "donde": "cruces y rotondas"
+    },
+    {
+      "tipo": "cebreados",
+      "donde": "incorporaciones autovía"
+    },
+    {
+      "tipo": "carril_bici_verde",
+      "donde": "parque sur y ribera"
+    },
+    {
+      "tipo": "marcas_escolares_amarillas",
+      "donde": "SO"
+    },
+    {
+      "tipo": "flechas_carril",
+      "donde": "diagonales, anillos y superrotonda"
+    }
+  ]
+}
