@@ -1,0 +1,178 @@
+{
+  "nota": "Cada zona un simulacro DGT distinto; no homogeneizar.",
+  "zonas": [
+    {
+      "id": "montana_norte",
+      "nombre": "Montaña norte — serpentina",
+      "centro_m": {
+        "x": 0,
+        "z": -1050
+      },
+      "radio_m": 520,
+      "velocidad_kmh": 40,
+      "simulacro": "curvas cerradas, pendiente, mirador, adelantamiento prohibido",
+      "nodos": [
+        "acceso_montana_no",
+        "mirador_cima",
+        "descenso_montana_ne"
+      ]
+    },
+    {
+      "id": "manzanas_no",
+      "nombre": "Manzanas NO — chaflán Barcelona",
+      "centro_m": {
+        "x": -520,
+        "z": -300
+      },
+      "radio_m": 420,
+      "velocidad_kmh": 30,
+      "simulacro": "manzanas 110x110 chaflán, prioridad derecha, giros",
+      "nodos": [
+        "rotonda_no",
+        "rotonda_centro_oeste"
+      ]
+    },
+    {
+      "id": "manzanas_ne",
+      "nombre": "Manzanas NE — chaflán Barcelona",
+      "centro_m": {
+        "x": 520,
+        "z": -300
+      },
+      "radio_m": 420,
+      "velocidad_kmh": 30,
+      "simulacro": "cuadrícula, semáforos en diagonales, peatones",
+      "nodos": [
+        "rotonda_ne",
+        "cruce_este_avenida"
+      ]
+    },
+    {
+      "id": "centro_plaza_rio",
+      "nombre": "Centro — plaza fuente y río",
+      "centro_m": {
+        "x": 0,
+        "z": 120
+      },
+      "radio_m": 380,
+      "velocidad_kmh": 30,
+      "simulacro": "puentes, plaza, diagonales, elección de carril",
+      "nodos": [
+        "plaza_fuente",
+        "puente_diagonal",
+        "puente_avenida_ew"
+      ]
+    },
+    {
+      "id": "manzanas_so_escolar",
+      "nombre": "Manzanas SO + zona escolar",
+      "centro_m": {
+        "x": -560,
+        "z": 420
+      },
+      "radio_m": 420,
+      "velocidad_kmh": 20,
+      "simulacro": "escolar 20, badenes, aparcar, peatones",
+      "nodos": [
+        "rotonda_centro_sur_oeste",
+        "zona_escolar_so"
+      ]
+    },
+    {
+      "id": "manzanas_se_comercial",
+      "nombre": "Manzanas SE — comercial/estadio",
+      "centro_m": {
+        "x": 760,
+        "z": 520
+      },
+      "radio_m": 460,
+      "velocidad_kmh": 30,
+      "simulacro": "carga/descarga, estadio, parking, buses",
+      "nodos": [
+        "rotonda_este_fuente",
+        "estadio_se",
+        "estacion_buses"
+      ]
+    },
+    {
+      "id": "poligono_so",
+      "nombre": "Polígono industrial SO",
+      "centro_m": {
+        "x": -900,
+        "z": 620
+      },
+      "radio_m": 320,
+      "velocidad_kmh": 30,
+      "simulacro": "camiones, muelles, giros amplios",
+      "nodos": [
+        "poligono_so",
+        "parking_oeste"
+      ]
+    },
+    {
+      "id": "parque_sur_devesa",
+      "nombre": "Parque sur — Devesa",
+      "centro_m": {
+        "x": 380,
+        "z": 860
+      },
+      "radio_m": 420,
+      "velocidad_kmh": 20,
+      "simulacro": "bici/peatones 20, parking disuasorio",
+      "nodos": [
+        "parque_sur",
+        "parking_sur",
+        "puente_parque_1"
+      ]
+    },
+    {
+      "id": "anillo_interior",
+      "nombre": "Anillo interior urbano 2+2",
+      "centro_m": {
+        "x": 0,
+        "z": 80
+      },
+      "radio_m": 1120,
+      "velocidad_kmh": 50,
+      "simulacro": "cambio de carril, incorporaciones urbanas, parkings",
+      "nodos": [
+        "anillo_int_oeste",
+        "anillo_int_este",
+        "anillo_int_sur"
+      ]
+    },
+    {
+      "id": "autovia_exterior",
+      "nombre": "Anillo exterior autovía 2+2 / 3+3 sur",
+      "centro_m": {
+        "x": 0,
+        "z": 60
+      },
+      "radio_m": 1500,
+      "velocidad_kmh": 100,
+      "simulacro": "incorporación derecha/izquierda, salidas, aceleración/deceleración",
+      "nodos": [
+        "autovia_oeste",
+        "autovia_so",
+        "intercambiador_sur",
+        "autovia_ne"
+      ]
+    },
+    {
+      "id": "superrotonda_este",
+      "nombre": "Superrotonda elevada este — 5 brazos",
+      "centro_m": {
+        "x": 1420,
+        "z": -60
+      },
+      "radio_m": 300,
+      "velocidad_kmh": 50,
+      "simulacro": "superrotonda elevada, elección salida, servicio",
+      "nodos": [
+        "superrotonda_este",
+        "brazo_super_oeste",
+        "portal_este"
+      ]
+    }
+  ]
+}
