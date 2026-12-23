@@ -1,0 +1,943 @@
+{
+  "nota": "Grafo cerrado mapeado de la maqueta final; retorno_exterior_este cierra el portal este fuera de la maqueta. Origen plaza fuente, X este, Z sur, metros.",
+  "nodos": [
+    {
+      "id": "acceso_montana_no",
+      "x_m": -820,
+      "z_m": -760,
+      "tipo": "enlace"
+    },
+    {
+      "id": "serpentina_oeste",
+      "x_m": -520,
+      "z_m": -1080,
+      "tipo": "curva"
+    },
+    {
+      "id": "mirador_cima",
+      "x_m": 60,
+      "z_m": -1280,
+      "tipo": "mirador"
+    },
+    {
+      "id": "serpentina_este",
+      "x_m": 620,
+      "z_m": -1120,
+      "tipo": "curva"
+    },
+    {
+      "id": "descenso_montana_ne",
+      "x_m": 980,
+      "z_m": -820,
+      "tipo": "enlace"
+    },
+    {
+      "id": "puente_n1",
+      "x_m": 0,
+      "z_m": -700,
+      "tipo": "puente"
+    },
+    {
+      "id": "puente_n2",
+      "x_m": 0,
+      "z_m": -520,
+      "tipo": "puente"
+    },
+    {
+      "id": "puente_diagonal",
+      "x_m": 0,
+      "z_m": -330,
+      "tipo": "puente"
+    },
+    {
+      "id": "plaza_fuente",
+      "x_m": 0,
+      "z_m": 0,
+      "tipo": "plaza"
+    },
+    {
+      "id": "puente_plaza_sur",
+      "x_m": 0,
+      "z_m": 190,
+      "tipo": "puente"
+    },
+    {
+      "id": "puente_avenida_ew",
+      "x_m": 0,
+      "z_m": 380,
+      "tipo": "puente"
+    },
+    {
+      "id": "puente_parque_1",
+      "x_m": 0,
+      "z_m": 720,
+      "tipo": "puente"
+    },
+    {
+      "id": "puente_parque_2",
+      "x_m": 0,
+      "z_m": 960,
+      "tipo": "puente"
+    },
+    {
+      "id": "puente_anillo_sur",
+      "x_m": 0,
+      "z_m": 1180,
+      "tipo": "puente"
+    },
+    {
+      "id": "rotonda_no",
+      "x_m": -620,
+      "z_m": -420,
+      "tipo": "rotonda"
+    },
+    {
+      "id": "rotonda_ne",
+      "x_m": 620,
+      "z_m": -420,
+      "tipo": "rotonda"
+    },
+    {
+      "id": "rotonda_oeste",
+      "x_m": -880,
+      "z_m": 0,
+      "tipo": "rotonda"
+    },
+    {
+      "id": "rotonda_centro_oeste",
+      "x_m": -460,
+      "z_m": 0,
+      "tipo": "rotonda"
+    },
+    {
+      "id": "rotonda_centro_sur_oeste",
+      "x_m": -460,
+      "z_m": 460,
+      "tipo": "rotonda"
+    },
+    {
+      "id": "rotonda_este_fuente",
+      "x_m": 760,
+      "z_m": 380,
+      "tipo": "rotonda"
+    },
+    {
+      "id": "cruce_este_avenida",
+      "x_m": 760,
+      "z_m": 0,
+      "tipo": "cruce"
+    },
+    {
+      "id": "anillo_int_no",
+      "x_m": -980,
+      "z_m": -560,
+      "tipo": "anillo_interior"
+    },
+    {
+      "id": "anillo_int_oeste",
+      "x_m": -1080,
+      "z_m": 120,
+      "tipo": "anillo_interior"
+    },
+    {
+      "id": "anillo_int_so",
+      "x_m": -820,
+      "z_m": 760,
+      "tipo": "anillo_interior"
+    },
+    {
+      "id": "anillo_int_sur",
+      "x_m": -260,
+      "z_m": 1080,
+      "tipo": "anillo_interior"
+    },
+    {
+      "id": "anillo_int_se",
+      "x_m": 760,
+      "z_m": 980,
+      "tipo": "anillo_interior"
+    },
+    {
+      "id": "anillo_int_este",
+      "x_m": 1080,
+      "z_m": 420,
+      "tipo": "anillo_interior"
+    },
+    {
+      "id": "anillo_int_ne",
+      "x_m": 900,
+      "z_m": -560,
+      "tipo": "anillo_interior"
+    },
+    {
+      "id": "autovia_no",
+      "x_m": -1240,
+      "z_m": -700,
+      "tipo": "autovia"
+    },
+    {
+      "id": "autovia_oeste",
+      "x_m": -1420,
+      "z_m": 60,
+      "tipo": "autovia"
+    },
+    {
+      "id": "autovia_so",
+      "x_m": -1180,
+      "z_m": 820,
+      "tipo": "autovia"
+    },
+    {
+      "id": "autovia_sur_oeste",
+      "x_m": -620,
+      "z_m": 1240,
+      "tipo": "autovia"
+    },
+    {
+      "id": "intercambiador_sur",
+      "x_m": 0,
+      "z_m": 1320,
+      "tipo": "intercambiador"
+    },
+    {
+      "id": "autovia_sur_este",
+      "x_m": 760,
+      "z_m": 1220,
+      "tipo": "autovia"
+    },
+    {
+      "id": "autovia_se",
+      "x_m": 1240,
+      "z_m": 820,
+      "tipo": "autovia"
+    },
+    {
+      "id": "autovia_ne",
+      "x_m": 1180,
+      "z_m": -620,
+      "tipo": "autovia"
+    },
+    {
+      "id": "autovia_norte",
+      "x_m": 260,
+      "z_m": -900,
+      "tipo": "autovia"
+    },
+    {
+      "id": "superrotonda_este",
+      "x_m": 1420,
+      "z_m": -60,
+      "tipo": "superrotonda_elevada"
+    },
+    {
+      "id": "brazo_super_no",
+      "x_m": 1180,
+      "z_m": -330,
+      "tipo": "rampa"
+    },
+    {
+      "id": "brazo_super_oeste",
+      "x_m": 1040,
+      "z_m": -60,
+      "tipo": "rampa"
+    },
+    {
+      "id": "portal_este",
+      "x_m": 1780,
+      "z_m": -60,
+      "tipo": "portal"
+    },
+    {
+      "id": "brazo_super_sur",
+      "x_m": 1330,
+      "z_m": 330,
+      "tipo": "rampa"
+    },
+    {
+      "id": "brazo_super_so_servicio",
+      "x_m": 1120,
+      "z_m": 300,
+      "tipo": "rampa"
+    },
+    {
+      "id": "poligono_so",
+      "x_m": -900,
+      "z_m": 620,
+      "tipo": "poligono"
+    },
+    {
+      "id": "estadio_se",
+      "x_m": 1080,
+      "z_m": 700,
+      "tipo": "estadio"
+    },
+    {
+      "id": "parque_sur",
+      "x_m": 380,
+      "z_m": 860,
+      "tipo": "parque"
+    },
+    {
+      "id": "parking_sur",
+      "x_m": 620,
+      "z_m": 1020,
+      "tipo": "parking"
+    },
+    {
+      "id": "parking_oeste",
+      "x_m": -980,
+      "z_m": 300,
+      "tipo": "parking"
+    },
+    {
+      "id": "area_servicio_se",
+      "x_m": 1280,
+      "z_m": 420,
+      "tipo": "servicio"
+    },
+    {
+      "id": "estacion_buses",
+      "x_m": 880,
+      "z_m": 940,
+      "tipo": "transporte"
+    },
+    {
+      "id": "zona_escolar_so",
+      "x_m": -700,
+      "z_m": 520,
+      "tipo": "escolar"
+    }
+  ],
+  "conexiones": [
+    {
+      "desde": "acceso_montana_no",
+      "hasta": "serpentina_oeste",
+      "via": "serpentina_montana",
+      "carriles": "1+1",
+      "velocidad_kmh": 40,
+      "longitud_m": 439
+    },
+    {
+      "desde": "serpentina_oeste",
+      "hasta": "mirador_cima",
+      "via": "serpentina_montana",
+      "carriles": "1+1",
+      "velocidad_kmh": 40,
+      "longitud_m": 614
+    },
+    {
+      "desde": "mirador_cima",
+      "hasta": "serpentina_este",
+      "via": "serpentina_montana",
+      "carriles": "1+1",
+      "velocidad_kmh": 40,
+      "longitud_m": 582
+    },
+    {
+      "desde": "serpentina_este",
+      "hasta": "descenso_montana_ne",
+      "via": "serpentina_montana",
+      "carriles": "1+1",
+      "velocidad_kmh": 40,
+      "longitud_m": 469
+    },
+    {
+      "desde": "descenso_montana_ne",
+      "hasta": "autovia_ne",
+      "via": "enlace_ne",
+      "carriles": "1+1",
+      "velocidad_kmh": 50,
+      "longitud_m": 283,
+      "carril_aceleracion_m": 250,
+      "carril_deceleracion_m": 200
+    },
+    {
+      "desde": "acceso_montana_no",
+      "hasta": "autovia_no",
+      "via": "enlace_no",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 424,
+      "carril_aceleracion_m": 250,
+      "carril_deceleracion_m": 200
+    },
+    {
+      "desde": "puente_n1",
+      "hasta": "puente_n2",
+      "via": "ribera",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 180
+    },
+    {
+      "desde": "puente_n2",
+      "hasta": "puente_diagonal",
+      "via": "ribera",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 190
+    },
+    {
+      "desde": "puente_diagonal",
+      "hasta": "plaza_fuente",
+      "via": "ribera",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 330
+    },
+    {
+      "desde": "plaza_fuente",
+      "hasta": "puente_plaza_sur",
+      "via": "ribera",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 190
+    },
+    {
+      "desde": "puente_plaza_sur",
+      "hasta": "puente_avenida_ew",
+      "via": "ribera",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 190
+    },
+    {
+      "desde": "puente_avenida_ew",
+      "hasta": "puente_parque_1",
+      "via": "ribera",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 340
+    },
+    {
+      "desde": "puente_parque_1",
+      "hasta": "puente_parque_2",
+      "via": "ribera_parque",
+      "carriles": "1+1",
+      "velocidad_kmh": 20,
+      "longitud_m": 240
+    },
+    {
+      "desde": "puente_parque_2",
+      "hasta": "puente_anillo_sur",
+      "via": "ribera_parque",
+      "carriles": "1+1",
+      "velocidad_kmh": 20,
+      "longitud_m": 220
+    },
+    {
+      "desde": "puente_anillo_sur",
+      "hasta": "intercambiador_sur",
+      "via": "avenida_sur",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 140
+    },
+    {
+      "desde": "puente_n1",
+      "hasta": "anillo_int_no",
+      "via": "avenida_norte_oeste",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 990
+    },
+    {
+      "desde": "puente_n1",
+      "hasta": "anillo_int_ne",
+      "via": "avenida_norte_este",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 911
+    },
+    {
+      "desde": "rotonda_no",
+      "hasta": "plaza_fuente",
+      "via": "diagonal_no",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 749
+    },
+    {
+      "desde": "rotonda_ne",
+      "hasta": "plaza_fuente",
+      "via": "diagonal_ne",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 749
+    },
+    {
+      "desde": "plaza_fuente",
+      "hasta": "rotonda_centro_sur_oeste",
+      "via": "diagonal_so",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 651
+    },
+    {
+      "desde": "plaza_fuente",
+      "hasta": "rotonda_este_fuente",
+      "via": "diagonal_se",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 850
+    },
+    {
+      "desde": "rotonda_oeste",
+      "hasta": "rotonda_centro_oeste",
+      "via": "avenida_ew_oeste",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 420
+    },
+    {
+      "desde": "rotonda_centro_oeste",
+      "hasta": "plaza_fuente",
+      "via": "avenida_ew_centro",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 460
+    },
+    {
+      "desde": "plaza_fuente",
+      "hasta": "cruce_este_avenida",
+      "via": "avenida_ew_este",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 760
+    },
+    {
+      "desde": "cruce_este_avenida",
+      "hasta": "brazo_super_oeste",
+      "via": "avenida_superrotonda",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 286
+    },
+    {
+      "desde": "rotonda_no",
+      "hasta": "rotonda_centro_oeste",
+      "via": "avenida_mediana_no",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 449
+    },
+    {
+      "desde": "rotonda_ne",
+      "hasta": "cruce_este_avenida",
+      "via": "avenida_mediana_ne",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 443
+    },
+    {
+      "desde": "rotonda_centro_oeste",
+      "hasta": "rotonda_centro_sur_oeste",
+      "via": "avenida_mediana_oeste",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 460
+    },
+    {
+      "desde": "rotonda_centro_sur_oeste",
+      "hasta": "puente_avenida_ew",
+      "via": "avenida_ew_sur",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 467
+    },
+    {
+      "desde": "puente_avenida_ew",
+      "hasta": "rotonda_este_fuente",
+      "via": "avenida_ew_sur_este",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 760
+    },
+    {
+      "desde": "rotonda_este_fuente",
+      "hasta": "anillo_int_este",
+      "via": "avenida_este",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 322
+    },
+    {
+      "desde": "rotonda_oeste",
+      "hasta": "parking_oeste",
+      "via": "calle_parking_oeste",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 316
+    },
+    {
+      "desde": "parking_oeste",
+      "hasta": "poligono_so",
+      "via": "calle_poligono",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 330
+    },
+    {
+      "desde": "poligono_so",
+      "hasta": "zona_escolar_so",
+      "via": "calle_escolar",
+      "carriles": "1+1",
+      "velocidad_kmh": 20,
+      "longitud_m": 224
+    },
+    {
+      "desde": "zona_escolar_so",
+      "hasta": "rotonda_centro_sur_oeste",
+      "via": "calle_residencial_so",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 247
+    },
+    {
+      "desde": "poligono_so",
+      "hasta": "anillo_int_so",
+      "via": "acceso_poligono",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 161
+    },
+    {
+      "desde": "rotonda_este_fuente",
+      "hasta": "estadio_se",
+      "via": "avenida_estadio",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 453
+    },
+    {
+      "desde": "estadio_se",
+      "hasta": "area_servicio_se",
+      "via": "calle_servicio",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 344
+    },
+    {
+      "desde": "estadio_se",
+      "hasta": "estacion_buses",
+      "via": "calle_estadio_sur",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 312
+    },
+    {
+      "desde": "estacion_buses",
+      "hasta": "parking_sur",
+      "via": "calle_parking_sur",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 272
+    },
+    {
+      "desde": "parking_sur",
+      "hasta": "parque_sur",
+      "via": "acceso_parque",
+      "carriles": "1+1",
+      "velocidad_kmh": 20,
+      "longitud_m": 288
+    },
+    {
+      "desde": "parque_sur",
+      "hasta": "puente_parque_1",
+      "via": "sendero_parque",
+      "carriles": "peatonal_bici",
+      "velocidad_kmh": 20,
+      "longitud_m": 405
+    },
+    {
+      "desde": "parque_sur",
+      "hasta": "anillo_int_se",
+      "via": "acceso_parque_este",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 398
+    },
+    {
+      "desde": "anillo_int_no",
+      "hasta": "anillo_int_oeste",
+      "via": "anillo_interior",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 687
+    },
+    {
+      "desde": "anillo_int_oeste",
+      "hasta": "anillo_int_so",
+      "via": "anillo_interior",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 691
+    },
+    {
+      "desde": "anillo_int_so",
+      "hasta": "anillo_int_sur",
+      "via": "anillo_interior",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 645
+    },
+    {
+      "desde": "anillo_int_sur",
+      "hasta": "puente_anillo_sur",
+      "via": "anillo_interior_sur",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 279
+    },
+    {
+      "desde": "puente_anillo_sur",
+      "hasta": "anillo_int_se",
+      "via": "anillo_interior_sur",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 786
+    },
+    {
+      "desde": "anillo_int_se",
+      "hasta": "anillo_int_este",
+      "via": "anillo_interior",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 645
+    },
+    {
+      "desde": "anillo_int_este",
+      "hasta": "anillo_int_ne",
+      "via": "anillo_interior",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 996
+    },
+    {
+      "desde": "anillo_int_ne",
+      "hasta": "puente_n1",
+      "via": "anillo_interior_norte",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 911
+    },
+    {
+      "desde": "anillo_int_no",
+      "hasta": "rotonda_no",
+      "via": "acceso_rotonda_no",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 386
+    },
+    {
+      "desde": "anillo_int_ne",
+      "hasta": "rotonda_ne",
+      "via": "acceso_rotonda_ne",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 313
+    },
+    {
+      "desde": "anillo_int_oeste",
+      "hasta": "rotonda_oeste",
+      "via": "acceso_rotonda_oeste",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 233
+    },
+    {
+      "desde": "autovia_no",
+      "hasta": "autovia_oeste",
+      "via": "autovia_anillo_exterior",
+      "carriles": "2+2",
+      "velocidad_kmh": 100,
+      "longitud_m": 781
+    },
+    {
+      "desde": "autovia_oeste",
+      "hasta": "autovia_so",
+      "via": "autovia_anillo_exterior",
+      "carriles": "2+2",
+      "velocidad_kmh": 100,
+      "longitud_m": 797
+    },
+    {
+      "desde": "autovia_so",
+      "hasta": "autovia_sur_oeste",
+      "via": "autovia_anillo_exterior",
+      "carriles": "2+2",
+      "velocidad_kmh": 100,
+      "longitud_m": 700
+    },
+    {
+      "desde": "autovia_sur_oeste",
+      "hasta": "intercambiador_sur",
+      "via": "autovia_tramo_sur",
+      "carriles": "3+3",
+      "velocidad_kmh": 100,
+      "longitud_m": 625
+    },
+    {
+      "desde": "intercambiador_sur",
+      "hasta": "autovia_sur_este",
+      "via": "autovia_tramo_sur",
+      "carriles": "3+3",
+      "velocidad_kmh": 100,
+      "longitud_m": 767
+    },
+    {
+      "desde": "autovia_sur_este",
+      "hasta": "autovia_se",
+      "via": "autovia_anillo_exterior",
+      "carriles": "2+2",
+      "velocidad_kmh": 100,
+      "longitud_m": 625
+    },
+    {
+      "desde": "autovia_se",
+      "hasta": "brazo_super_sur",
+      "via": "autovia_anillo_exterior",
+      "carriles": "2+2",
+      "velocidad_kmh": 100,
+      "longitud_m": 498
+    },
+    {
+      "desde": "brazo_super_no",
+      "hasta": "autovia_ne",
+      "via": "autovia_anillo_exterior",
+      "carriles": "2+2",
+      "velocidad_kmh": 100,
+      "longitud_m": 290
+    },
+    {
+      "desde": "autovia_ne",
+      "hasta": "autovia_norte",
+      "via": "autovia_anillo_exterior",
+      "carriles": "2+2",
+      "velocidad_kmh": 100,
+      "longitud_m": 962
+    },
+    {
+      "desde": "autovia_norte",
+      "hasta": "autovia_no",
+      "via": "autovia_anillo_exterior",
+      "carriles": "2+2",
+      "velocidad_kmh": 100,
+      "longitud_m": 1513
+    },
+    {
+      "desde": "autovia_oeste",
+      "hasta": "anillo_int_oeste",
+      "via": "enlace_oeste_incorporacion_derecha",
+      "carriles": "1+1",
+      "velocidad_kmh": 50,
+      "longitud_m": 345,
+      "carril_aceleracion_m": 250,
+      "carril_deceleracion_m": 200
+    },
+    {
+      "desde": "autovia_so",
+      "hasta": "anillo_int_so",
+      "via": "enlace_so",
+      "carriles": "1+1",
+      "velocidad_kmh": 50,
+      "longitud_m": 365,
+      "carril_aceleracion_m": 250,
+      "carril_deceleracion_m": 200
+    },
+    {
+      "desde": "intercambiador_sur",
+      "hasta": "anillo_int_sur",
+      "via": "intercambiador_sur_enlace",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 354,
+      "carril_aceleracion_m": 250,
+      "carril_deceleracion_m": 200
+    },
+    {
+      "desde": "autovia_se",
+      "hasta": "anillo_int_se",
+      "via": "enlace_se",
+      "carriles": "1+1",
+      "velocidad_kmh": 50,
+      "longitud_m": 506,
+      "carril_aceleracion_m": 250,
+      "carril_deceleracion_m": 200
+    },
+    {
+      "desde": "autovia_ne",
+      "hasta": "anillo_int_ne",
+      "via": "enlace_ne_incorporacion_izquierda",
+      "carriles": "1+1",
+      "velocidad_kmh": 50,
+      "longitud_m": 286,
+      "carril_aceleracion_m": 250,
+      "carril_deceleracion_m": 200
+    },
+    {
+      "desde": "superrotonda_este",
+      "hasta": "brazo_super_no",
+      "via": "superrotonda_brazo_no",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 361
+    },
+    {
+      "desde": "superrotonda_este",
+      "hasta": "brazo_super_oeste",
+      "via": "superrotonda_brazo_oeste",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 380
+    },
+    {
+      "desde": "superrotonda_este",
+      "hasta": "portal_este",
+      "via": "superrotonda_brazo_este_salida",
+      "carriles": "2+2",
+      "velocidad_kmh": 80,
+      "longitud_m": 360
+    },
+    {
+      "desde": "superrotonda_este",
+      "hasta": "brazo_super_sur",
+      "via": "superrotonda_brazo_sur",
+      "carriles": "2+2",
+      "velocidad_kmh": 50,
+      "longitud_m": 400
+    },
+    {
+      "desde": "superrotonda_este",
+      "hasta": "brazo_super_so_servicio",
+      "via": "superrotonda_brazo_so",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 469
+    },
+    {
+      "desde": "brazo_super_so_servicio",
+      "hasta": "area_servicio_se",
+      "via": "acceso_servicio",
+      "carriles": "1+1",
+      "velocidad_kmh": 30,
+      "longitud_m": 200
+    },
+    {
+      "desde": "brazo_super_so_servicio",
+      "hasta": "anillo_int_este",
+      "via": "rampa_super_ciudad",
+      "carriles": "1+1",
+      "velocidad_kmh": 50,
+      "longitud_m": 126
+    },
+    {
+      "desde": "portal_este",
+      "hasta": "autovia_se",
+      "via": "retorno_exterior_este",
+      "carriles": "2+2",
+      "velocidad_kmh": 100,
+      "longitud_m": 1032
+    }
+  ]
+}
