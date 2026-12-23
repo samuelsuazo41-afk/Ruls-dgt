@@ -1,0 +1,93 @@
+{
+  "nombre": "Diamond City",
+  "version": "1.0.0-maqueta-final",
+  "descripcion": "Mapeo fiel de la maqueta final aprobada: manzanas Barcelona, dos anillos completos, superrotonda elevada este de 5 brazos, montaña serpentina, río central, polígono SO, estadio SE y parque sur.",
+  "sistema_coordenadas": {
+    "origen": "plaza_fuente",
+    "x": "este",
+    "z": "sur",
+    "y": "altura",
+    "unidad": "metros"
+  },
+  "dimensiones": {
+    "base_m": {
+      "ancho_x": 3600,
+      "alto_z": 2900
+    },
+    "ciudad_urbana_m": {
+      "diametro": 2000
+    },
+    "montana_norte": {
+      "ancho_m": 1900,
+      "profundidad_m": 750,
+      "altura_m": 240,
+      "serpentina_longitud_m": 2600
+    },
+    "rio_central": {
+      "ancho_m": 80,
+      "longitud_m": 1950,
+      "puentes": 9
+    },
+    "plaza_fuente": {
+      "diametro_m": 260,
+      "fuente_diametro_m": 60
+    },
+    "manzana_barcelona": {
+      "lado_m": 110,
+      "chaflan_m": 20,
+      "calle_m": 20,
+      "avenida_mediana_m": 36
+    },
+    "anillo_interior": {
+      "radios_m": {
+        "x": 1080,
+        "z": 860
+      },
+      "carriles": "2+2",
+      "velocidad_kmh": 50
+    },
+    "anillo_exterior_autovia": {
+      "radios_m": {
+        "x": 1450,
+        "z": 1150
+      },
+      "carriles": "2+2, 3+3 tramo sur",
+      "velocidad_kmh": 100,
+      "completo": true
+    },
+    "superrotonda_este": {
+      "centro_m": {
+        "x": 1420,
+        "z": -60
+      },
+      "radio_exterior_m": 260,
+      "radio_interior_m": 150,
+      "altura_m": 12,
+      "brazos": 5
+    },
+    "estadio_se": {
+      "largo_m": 240,
+      "ancho_m": 170
+    },
+    "poligono_so": {
+      "ancho_m": 520,
+      "profundidad_m": 380
+    },
+    "parque_sur": {
+      "ancho_m": 560,
+      "profundidad_m": 520
+    }
+  },
+  "por_confirmar": [
+    "velocidad autovía 100 o 120",
+    "simulacro exacto por zona",
+    "manual DGT para reglas/puntuación"
+  ],
+  "archivos": {
+    "nodos": "data/nodos.json",
+    "zonas": "data/zonas.json",
+    "senalizacion": "data/senalizacion.json",
+    "reglas": "data/reglas_dgt.json"
+  }
+}
+qdwqa1.
