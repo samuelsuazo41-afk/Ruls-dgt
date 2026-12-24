@@ -22,7 +22,17 @@
 button{background:#1d3d30;color:var(--txt);border:1px solid #3a6350;border-radius:999px;padding:7px 11px;cursor:pointer;font-size:13px}
 button.on{background:var(--acc);color:#1a1600;border-color:var(--acc);font-weight:700}
 #err{position:fixed;inset:auto 10px 10px 10px;z-index:9;display:none;background:#5a1717;color:#fff;padding:12px;border-radius:12px}
-@media(max-width:720px){#info{display:none}#head p{display:none}#layers{max-height:38vh}}
+@media(max-width:720px){
+#info{display:none}
+#head{top:8px;left:8px;right:8px;max-width:none;padding:8px 12px}
+#head h1{font-size:18px;white-space:nowrap}
+#head p{display:none}
+#bar{top:56px;right:8px;padding:6px}
+#bar button{padding:6px 9px;font-size:12px}
+#layers{left:8px;bottom:8px;max-height:34vh;font-size:12px;padding:8px 10px}
+#layers summary{cursor:pointer;list-style:none}
+#err{inset:auto 8px 8px 8px}
+}
 </style>
 </head>
 <body>
@@ -36,10 +46,11 @@ button.on{background:var(--acc);color:#1a1600;border-color:var(--acc);font-weigh
   <button id="vTop">Planta</button>
   <button id="vNight">Noche</button>
 </nav>
-<section class="panel" id="layers" aria-label="Capas"><b>Capas</b><div id="layerList"></div></section>
+<details class="panel" id="layers" aria-label="Capas" open><summary><b>Capas</b></summary><div id="layerList"></div></details>
 <aside class="panel" id="info"><h2>Zonas y simulacros</h2><div id="zonas">Cargando datos…</div></aside>
 <div id="err" role="alert"></div>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script>if(innerWidth<=720)document.getElementById('layers').open=false;</script>
 <script type="module" src="main.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 </body>
