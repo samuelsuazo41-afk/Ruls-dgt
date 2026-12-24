@@ -1,4 +1,4 @@
-const CACHE = 'ruls-dgt-v1.2';
+const CACHE = 'ruls-dgt-v1.3';
 const ASSETS = [
   './',
   './index.html',
