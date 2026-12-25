@@ -1,4 +1,7 @@
 // Ruls-dgt — siguiente visor low poly tras la 1.8/1.9 de Samuel.
+// Escala estándar de maqueta (×4 sobre metros reales, uniforme en todo):
+// coche 4,5×1,8 m, bus 12×2,5 m, camión 10×2,5 m; carril urbano 3 m y
+// carril de autovía 3,5 m. Manzana 154, edificio 108 (70 %), acera libre.
 // Fidelidad a la maqueta final y a la navideña: paleta cálida de manzanas
 // Barcelona, montaña verde facetada con mirador iluminado, plaza-fuente con
 // arbolado y farolas, puentes con arco y barcas, base de maqueta de madera
@@ -12,7 +15,15 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const S = 0.01; // 1 unidad = 100 m
+const S = 0.01; // 1 unidad = 100 m de maqueta
+const STANDARD = {
+  laneUrban: 12, laneMotorway: 14, // 3 m y 3,5 m reales ×4
+  vehicles: {
+    coche: { l: 18, w: 7.2, h: 6 },   // 4,5×1,8×1,5 m reales ×4
+    bus: { l: 48, w: 10, h: 12 },     // 12×2,5×3 m reales ×4
+    camion: { l: 40, w: 10, h: 13 }   // 10×2,5×3,25 m reales ×4
+  }
+};
 const P = (x, z, y = 0) => new THREE.Vector3(x * S, y, z * S);
 const app = document.getElementById('app');
 const errBox = document.getElementById('err');
@@ -215,13 +226,11 @@ function flushInstances() {
   const body = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), cars.length);
   const cabin = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat(0x2b3438), cars.length);
   cars.forEach((c, i) => {
-    const big = c.kind !== 'coche';
-    const L = c.kind === 'bus' ? 120 : c.kind === 'camion' ? 105 : 46;
-    const W = big ? 26 : 20, H = c.kind === 'bus' ? 32 : c.kind === 'camion' ? 34 : 15;
+    const { l: L, w: W, h: H } = STANDARD.vehicles[c.kind] || STANDARD.vehicles.coche;
     dummy.rotation.set(0, -c.a, 0); dummy.scale.set(L * S, H * S, W * S);
     dummy.position.copy(P(c.x, c.z, (H / 2 + (c.y ?? 3)) * S)); dummy.updateMatrix();
     body.setMatrixAt(i, dummy.matrix); body.setColorAt(i, new THREE.Color(c.color));
-    dummy.scale.set(L * 0.45 * S, H * 0.55 * S, W * 0.86 * S);
+    dummy.scale.set(L * (c.kind === 'coche' ? 0.45 : 0.92) * S, H * 0.42 * S, W * 0.86 * S);
     dummy.position.copy(P(c.x - Math.cos(c.a) * L * 0.08, c.z - Math.sin(c.a) * L * 0.08, (H + H * 0.24 + (c.y ?? 3)) * S));
     dummy.updateMatrix(); cabin.setMatrixAt(i, dummy.matrix);
   });
@@ -285,44 +294,58 @@ async function loadJSON(name) {
 }
 
 // ---------- terreno, montaña, agua ----------
-function buildTerrain() {
+function buildTerrain(byId = {}) {
   // Peana de maqueta: losa con laterales oscuros y tapa verde apagada.
-  box('terreno', 4050, 55, 3250, 0x5d3d28, 150, 0, -72); // peana de madera
-  box('terreno', 3950, 90, 3150, 0x6b4a30, 150, 0, -46);
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(3950 * S, 3150 * S), mat(0x93b06e));
-  top.rotation.x = -Math.PI / 2; top.position.copy(P(150, 0, 0.2 * S));
+  box('terreno', 4650, 55, 3700, 0x5d3d28, 200, 0, -72); // peana de madera, terreno agrandado
+  box('terreno', 4550, 90, 3600, 0x6b4a30, 200, 0, -46);
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(4550 * S, 3600 * S), mat(0x93b06e));
+  top.rotation.x = -Math.PI / 2; top.position.copy(P(200, 0, 0.2 * S));
   top.receiveShadow = true; groups.terreno.add(top);
   // Suelo urbano arenoso dentro del anillo interior, como la maqueta.
-  const urban = new THREE.Mesh(new THREE.CircleGeometry(1080 * S, 64), mat(0xcbbfa2));
+  const urban = new THREE.Mesh(new THREE.CircleGeometry(1160 * S, 64), mat(0xcbbfa2));
   urban.rotation.x = -Math.PI / 2; urban.scale.set(1, 0.82, 1);
   urban.position.copy(P(0, 90, 0.8 * S)); urban.receiveShadow = true; groups.terreno.add(urban);
   disc('terreno', 300, 0x77a95c, 400, 880, 1.1, 44);           // parque sur
   disc('terreno', 150, 0xd9c9a3, 0, 0, 1.4, 48);               // plaza fuente
   ring('terreno', 118, 150, 0x6fae57, 0, 0, 1.8);              // anillo verde plaza
-  // Montaña norte: masa facetada ancha, roca y ladera verde.
-  for (let i = 0; i < 34; i++) {
-    const x = -1050 + i * 64 + rnd() * 60;
-    const z = -1080 + Math.sin(i * 0.55) * 170 + rnd() * 130;
-    const h = 110 + rnd() * 190 * Math.max(0.25, 1 - Math.abs(i - 16) / 19);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry((190 + rnd() * 150) * S, h * S, 6),
+  // Montaña norte limpia: se mantiene la calle que la cruza (serpentina),
+  // pero ningún cono ni árbol invade su calzada ni el anillo este/norte.
+  const nodePt = (id) => byId[id] ? { x: byId[id].x_m, z: byId[id].z_m } : null;
+  const serpPts = ['acceso_montana_no', 'serpentina_oeste', 'mirador_cima', 'serpentina_este', 'descenso_montana_ne']
+    .map(nodePt).filter(Boolean);
+  const ringPts = ['autovia_no', 'autovia_norte', 'autovia_ne'].map(nodePt).filter(Boolean);
+  const eastArc = [{ x: 1180, z: -620 }, { x: 1450, z: -700 }, { x: 1660, z: -430 }, { x: 1710, z: -160 }, { x: 1652, z: -60 }];
+  const corridors = [];
+  for (const pts of [serpPts, ringPts, eastArc])
+    for (let i = 1; i < pts.length; i++) corridors.push([pts[i - 1], pts[i]]);
+  const clearOfRoads = (x, z, margin) => corridors.every(([a, b]) => distToSeg(x, z, a, b) > margin);
+  for (let i = 0; i < 38; i++) {
+    const x = -1120 + i * 58 + rnd() * 46;
+    const z = -1240 + Math.sin(i * 0.5) * 130 + rnd() * 90;
+    const r = 105 + rnd() * 85;
+    if (!clearOfRoads(x, z, r * 0.62 + 52)) continue; // la montaña no pilla la carretera
+    const h = 105 + rnd() * 175 * Math.max(0.25, 1 - Math.abs(i - 17) / 21);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r * S, h * S, 6),
       mat(i % 3 ? 0x4e7d4a : 0x3f6b45));
-    cone.position.copy(P(x, z, h * S / 2)); cone.scale.z = 0.72;
+    cone.position.copy(P(x, z, h * S / 2)); cone.scale.z = 0.62;
     cone.castShadow = true; cone.receiveShadow = true; groups.terreno.add(cone);
-    if (i % 2) tree(x + 80, z + 130, 1.25);
-    if (i % 3) tree(x - 60, z + 190, 1.05);
+    if (i % 2 && clearOfRoads(x + 70, z + 105, 42)) tree(x + 70, z + 105, 1.2);
+    if (i % 3 && clearOfRoads(x - 55, z + 150, 42)) tree(x - 55, z + 150, 1.0);
   }
-  for (let i = 0; i < 190; i++) tree(-1500 + rnd() * 3300, -1450 + rnd() * 560, 0.9 + rnd() * 0.6);
-  // Cima del mirador (60,-1280): colina verde, ermita iluminada y antena,
-  // como la montaña de la maqueta navideña.
-  const cima = new THREE.Mesh(new THREE.ConeGeometry(3.4, 2.5, 7), mat(0x47784a));
-  cima.position.copy(P(60, -1280, 1.25)); cima.castShadow = true; groups.terreno.add(cima);
-  bucketBox('ermita', mat(0xf0dfc2), 74, 42, 54, 95, -1280, 268, 0, 'edificios');
-  bucketBox('ermitaTejado', mat(0xa85f4a), 84, 12, 64, 95, -1280, 295, 0, 'edificios');
-  bucketBox('torre', mat(0xf6ead2), 24, 105, 24, 48, -1280, 300, 0, 'edificios');
+  for (let i = 0; i < 190; i++) {
+    const x = -1550 + rnd() * 3000, z = -1520 + rnd() * 520;
+    if (clearOfRoads(x, z, 46)) tree(x, z, 0.9 + rnd() * 0.6);
+  }
+  // Cima y ermita al norte de la serpentina, sin invadirla.
+  const cima = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.5, 7), mat(0x47784a));
+  cima.position.copy(P(60, -1460, 1.25)); cima.castShadow = true; groups.terreno.add(cima);
+  bucketBox('ermita', mat(0xf0dfc2), 74, 42, 54, 95, -1460, 268, 0, 'edificios');
+  bucketBox('ermitaTejado', mat(0xa85f4a), 84, 12, 64, 95, -1460, 295, 0, 'edificios');
+  bucketBox('torre', mat(0xf6ead2), 24, 105, 24, 48, -1460, 300, 0, 'edificios');
   const aguja = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.75, 6), mat(0x8a5a44));
-  aguja.position.copy(P(48, -1280, 3.9)); groups.edificios.add(aguja);
-  bucketBox('antena', mat(0xd23b2e), 7, 130, 7, -55, -1300, 300, 0, 'vertical');
-  bucketBox('antenaBlanca', mat(0xffffff), 9, 22, 9, -55, -1300, 330, 0, 'vertical');
+  aguja.position.copy(P(48, -1460, 3.9)); groups.edificios.add(aguja);
+  bucketBox('antena', mat(0xd23b2e), 7, 130, 7, -55, -1480, 300, 0, 'vertical');
+  bucketBox('antenaBlanca', mat(0xffffff), 9, 22, 9, -55, -1480, 330, 0, 'vertical');
 }
 function buildWater(byId) {
   // Río norte-sur con orillas de piedra; solo se cruza por los puentes.
@@ -358,7 +381,7 @@ function buildWater(byId) {
 // ---------- manzanas Barcelona ----------
 const PALETTE = [0xe8dcc0, 0xd9b48f, 0xc96f5a, 0xe3c9a8, 0xb85c4e, 0xead9b8, 0xd08a68];
 function manzana(cx, cz, rot = 0) {
-  const size = 112, chamfer = 24, depth = 24, inner = size - depth * 2;
+  const size = 154, building = 108, chamfer = 28, depth = 22, inner = building - depth * 2; // edificio = 70 % de la manzana, resto acera
   // Pavimento octogonal con chaflanes.
   const s = new THREE.Shape(), h = size / 2;
   [[-h + chamfer, -h], [h - chamfer, -h], [h, -h + chamfer], [h, h - chamfer],
@@ -369,25 +392,26 @@ function manzana(cx, cz, rot = 0) {
   pave.position.copy(P(cx, cz, 1.5 * S)); pave.receiveShadow = true; groups.edificios.add(pave);
   const cos = Math.cos(rot), sin = Math.sin(rot);
   const at = (lx, lz) => [cx + lx * cos - lz * sin, cz + lx * sin + lz * cos];
-  const height = 34 + rnd() * 30;
+  const height = 42 + rnd() * 12; // altura estable por manzana
   const tone = PALETTE[Math.floor(rnd() * PALETTE.length)];
   // Cuatro frentes + esquinas achaflanadas alrededor de un patio arbolado.
-  const sides = [[0, -h + depth / 2, size - chamfer * 1.4, depth, 0], [0, h - depth / 2, size - chamfer * 1.4, depth, 0],
-                 [-h + depth / 2, 0, depth, size - chamfer * 1.4, 0], [h - depth / 2, 0, depth, size - chamfer * 1.4, 0]];
+  const bh = building / 2;
+  const sides = [[0, -bh + depth / 2, building - chamfer * 1.4, depth, 0], [0, bh - depth / 2, building - chamfer * 1.4, depth, 0],
+                 [-bh + depth / 2, 0, depth, building - chamfer * 1.4, 0], [bh - depth / 2, 0, depth, building - chamfer * 1.4, 0]];
   for (const [lx, lz, w, d] of sides) {
-    const [x, z] = at(lx, lz), hh = height * (0.82 + rnd() * 0.36);
+    const [x, z] = at(lx, lz), hh = height * (0.94 + rnd() * 0.12);
     bucketBox('fachada' + tone, facadeMat(tone), w, hh, d, x, z, hh / 2, -rot);
     bucketBox(rnd() > 0.5 ? 'tejado' : 'tejado2', mat(rnd() > 0.5 ? 0xa85f4a : 0x8f7a5e), w + 3, 4, d + 3, x, z, hh + 2, -rot);
   }
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    const [x, z] = at(sx * (h - chamfer / 2 - 4), sz * (h - chamfer / 2 - 4));
-    const hh = height * (0.9 + rnd() * 0.25);
+    const [x, z] = at(sx * (bh - chamfer / 2 - 3), sz * (bh - chamfer / 2 - 3));
+    const hh = height * (0.96 + rnd() * 0.1);
     bucketBox('fachada' + tone, facadeMat(tone), chamfer * 1.25, hh, depth, x, z, hh / 2, -rot + sx * sz * Math.PI / 4);
     bucketBox('tejado', mat(0xa89478), chamfer * 1.3, 4, depth + 3, x, z, hh + 2, -rot + sx * sz * Math.PI / 4);
   }
   disc('vegetacion', inner / 2 - 4, 0x7fae62, cx, cz, 1.9, 24); // patio interior
   tree(cx + (rnd() - 0.5) * 30, cz + (rnd() - 0.5) * 30, 0.85);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) if (rnd() > 0.35) tree(cx + sx * (h + 13), cz + sz * (h + 13), 0.82); // aceras
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) if (rnd() > 0.35) tree(cx + sx * (bh + 18), cz + sz * (bh + 18), 0.82); // arbolado en la acera libre
 }
 function buildCity(byId) {
   const diagonals = [[byId.rotonda_no, byId.plaza_fuente], [byId.rotonda_ne, byId.plaza_fuente],
@@ -403,30 +427,35 @@ function buildCity(byId) {
     if (x > 90 && z > 540) return false;                                  // parque sur
     if (x < -690 && z > 400) return false;                                // polígono SO
     if (x > 820 && z > 430) return false;                                 // estadio/servicio SE
-    if (diagonals.some(([a, b]) => distToSeg(x, z, a, b) < 84)) return false;
+    if (diagonals.some(([a, b]) => distToSeg(x, z, a, b) < 96)) return false; // paseo diagonal, sin calzada
     if (roundabouts.some((n) => Math.hypot(x - n.x_m, z - n.z_m) < 126)) return false;
     return true;
   };
   // Retícula densa en los cuatro cuadrantes + calles locales entre manzanas.
   let blocks = 0;
-  for (let gx = -858; gx <= 858; gx += 132) for (let gz = -594; gz <= 726; gz += 132) {
+  for (let gx = -880; gx <= 880; gx += 176) for (let gz = -616; gz <= 704; gz += 176) {
     if (!free(gx, gz)) continue;
     manzana(gx, gz, 0); blocks++;
   }
-  for (let gx = -924; gx <= 924; gx += 132) {
+  // Calles locales 1+1: 2 carriles urbanos estándar + aceras.
+  const localStreet = (pts) => { if (pts.length > 2) {
+    ribbon(pts, STANDARD.laneUrban * 2 + 10, 0xb9ac92);
+    ribbon(pts, STANDARD.laneUrban * 2, 0x3a3f45, 'carreteras');
+    dashAlong(pts, { step: 58, len: 11, w: 1.8 }); } };
+  for (let gx = -968; gx <= 968; gx += 176) {
     const pts = [];
-    for (let gz = -660; gz <= 792; gz += 66) if (Math.abs(gx) > 70 && (gx / 1060) ** 2 + ((gz - 80) / 850) ** 2 < 1 && !(gx > 90 && gz > 540)) pts.push({ x: gx, z: gz, y: 2.2 });
-    if (pts.length > 2) { ribbon(pts, 26, 0xb9ac92); ribbon(pts, 19, 0x3a3f45, 'carreteras'); dashAlong(pts, { step: 58, len: 11, w: 1.8 }); }
+    for (let gz = -704; gz <= 792; gz += 88) if (Math.abs(gx) > 70 && (gx / 1060) ** 2 + ((gz - 80) / 850) ** 2 < 1 && !(gx > 90 && gz > 540)) pts.push({ x: gx, z: gz, y: 2.2 });
+    localStreet(pts);
   }
-  for (let gz = -660; gz <= 792; gz += 132) {
+  for (let gz = -704; gz <= 792; gz += 176) {
     const pts = [];
-    for (let gx = -924; gx <= 924; gx += 66) if ((gx / 1060) ** 2 + ((gz - 80) / 850) ** 2 < 1 && !(gx > 90 && gz > 540) && Math.abs(gx) > 70) pts.push({ x: gx, z: gz, y: 2.2 });
-    if (pts.length > 2) { ribbon(pts, 26, 0xb9ac92); ribbon(pts, 19, 0x3a3f45, 'carreteras'); dashAlong(pts, { step: 58, len: 11, w: 1.8 }); }
+    for (let gx = -968; gx <= 968; gx += 88) if ((gx / 1060) ** 2 + ((gz - 80) / 850) ** 2 < 1 && !(gx > 90 && gz > 540) && Math.abs(gx) > 70) pts.push({ x: gx, z: gz, y: 2.2 });
+    localStreet(pts);
   }
   // Urbano también entre anillo interior y autovía: banda de manzanas
   // todo alrededor, sin invadir superrotonda, polígono, estadio ni parque.
   let outerBlocks = 0;
-  for (let gx = -1188; gx <= 1188; gx += 132) for (let gz = -726; gz <= 858; gz += 132) {
+  for (let gx = -1232; gx <= 1232; gx += 176) for (let gz = -704; gz <= 880; gz += 176) {
     const innerE = (gx / 1040) ** 2 + ((gz - 80) / 830) ** 2;
     const outerE = (gx / 1330) ** 2 + ((gz - 40) / 1045) ** 2;
     if (innerE < 1.22 || outerE > 1 || Math.abs(gx) < 190) continue;
@@ -459,12 +488,19 @@ function buildCity(byId) {
     bucketBox('foco', mat(0x555b61), 5, 95, 5, est.x_m + dx, est.z_m + dz, 47, 0);
     bucketBox('focoLuz', mat(0xfff6c9), 26, 12, 6, est.x_m + dx, est.z_m + dz, 98, 0);
   }
-  // Servicio, estación de buses y parkings con coches.
-  bucketBox('servicio', mat(0xf2f2f2), 165, 20, 78, 1280, 415, 10, 0);
-  bucketBox('servicioTecho', mat(0xd23b2e), 175, 6, 88, 1280, 415, 23, 0);
-  bucketBox('buses', mat(0xd7dee6), 210, 16, 66, 880, 940, 8, 0);
-  for (let i = 0; i < 4; i++) vehicle(800 + i * 55, 1005, 0, [0xffc928, 0x2e6f9e, 0xffffff, 0x27ae60][i], 'bus');
-  for (const [x, z, ry] of [[-980, 300, 0.5], [620, 1040, 0], [1280, 560, 0], [-700, 880, 0.4]]) {
+  // Servicio y estación de buses recolocados fuera de la calzada, con
+  // explanada propia y dársenas a escala estándar de bus.
+  ribbon([{ x: 1330, z: 430, y: 2.4 }, { x: 1460, z: 500, y: 2.4 }, { x: 1540, z: 560, y: 2.4 }], 24, 0x3a3f45);
+  bucketBox('explanadaServicio', mat(0x8f969d), 210, 3, 130, 1560, 590, 1.5, 0, 'carreteras');
+  bucketBox('servicio', mat(0xf2f2f2), 140, 20, 62, 1560, 545, 10, 0);
+  bucketBox('servicioTecho', mat(0xd23b2e), 150, 6, 72, 1560, 545, 23, 0);
+  for (let i = 0; i < 3; i++) vehicle(1505 + i * 55, 625, 0, CAR_COLORS[i], 'coche');
+  ribbon([{ x: 620, z: 1020, y: 2.4 }, { x: 500, z: 1085, y: 2.4 }, { x: 430, z: 1110, y: 2.4 }], 24, 0x3a3f45);
+  bucketBox('explanadaBuses', mat(0x8f969d), 300, 3, 150, 430, 1145, 1.5, 0, 'carreteras');
+  bucketBox('buses', mat(0xd7dee6), 190, 16, 54, 430, 1095, 8, 0);
+  bucketBox('busesTecho', mat(0x2e6f9e), 200, 5, 62, 430, 1095, 19, 0);
+  for (let i = 0; i < 4; i++) vehicle(325 + i * 70, 1165, 0, [0xffc928, 0x2e6f9e, 0xffffff, 0x27ae60][i], 'bus');
+  for (const [x, z, ry] of [[-980, 300, 0.5], [620, 1040, 0], [1560, 730, 0], [-700, 880, 0.4]]) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(240 * S, 120 * S), mat(0x454b52));
     p.rotation.x = -Math.PI / 2; p.rotation.z = ry; p.position.copy(P(x, z, 2.3 * S));
     p.receiveShadow = true; groups.carreteras.add(p);
@@ -477,7 +513,7 @@ function buildCity(byId) {
                      [{ x: 140, z: 1080 }, { x: 380, z: 920 }, { x: 560, z: 700 }],
                      [{ x: 90, z: 860 }, { x: 400, z: 860 }, { x: 720, z: 900 }]])
     ribbon(curve(pts.map((p) => ({ ...p, y: 2.6 })), false, 60), 13, 0xd9c9a3, 'terreno');
-  for (let i = 0; i < 170; i++) tree(90 + rnd() * 680, 580 + rnd() * 520, 0.8 + rnd() * 0.8);
+  for (let i = 0; i < 170; i++) { const tx = 90 + rnd() * 680, tz = 580 + rnd() * 440; if (!(tx > 250 && tz > 1010)) tree(tx, tz, 0.8 + rnd() * 0.8); }
   for (let i = 0; i < 70; i++) tree(-1250 + rnd() * 2600, 1180 + rnd() * 220, 0.9 + rnd() * 0.6);
 }
 
@@ -485,16 +521,17 @@ function buildCity(byId) {
 const CAR_COLORS = [0xffffff, 0xc0c6cc, 0x33383d, 0xd23b2e, 0x2e6f9e, 0xffc928, 0x27ae60];
 function avenue(a, b, width, median = true) {
   const pts = seg2(a, b);
-  ribbon(pts, width + 16, 0xb9ac92);                    // aceras
+  ribbon(pts, width + 14, 0xb9ac92);                    // aceras
   ribbon(pts, width, 0x33383d);
   if (median) {
     ribbon(pts, 9, 0x6fae57, 'vegetacion');
     const L = Math.hypot(b.x_m - a.x_m, b.z_m - a.z_m), n = Math.floor(L / 95);
     for (let i = 1; i < n; i++) { const lx = a.x_m + (b.x_m - a.x_m) * i / n, lz = a.z_m + (b.z_m - a.z_m) * i / n; tree(lx, lz, 0.85); if (i % 2) streetLamp(lx + 14, lz + 14); }
-    dashAlong(pts, { offset: width / 4, step: 52 }); dashAlong(pts, { offset: -width / 4, step: 52 });
+    dashAlong(pts, { offset: STANDARD.laneUrban, step: 52 }); dashAlong(pts, { offset: -STANDARD.laneUrban, step: 52 });
   } else dashAlong(pts, { step: 48 });
-  vehiclesAlong(pts, 340, CAR_COLORS, 'coche', width / 4);
+  vehiclesAlong(pts, 340, CAR_COLORS, 'coche', STANDARD.laneUrban);
 }
+const supEastX = (byId) => (byId.superrotonda_este ? byId.superrotonda_este.x_m + 232 : 1652);
 function buildRoads(nodos, zonas) {
   const byId = Object.fromEntries(nodos.nodos.map((n) => [n.id, n]));
   const skip = (via) => via.startsWith('autovia_anillo') || via.startsWith('autovia_tramo') ||
@@ -502,41 +539,62 @@ function buildRoads(nodos, zonas) {
   for (const c of nodos.conexiones) {
     const a = byId[c.desde], b = byId[c.hasta];
     if (!a || !b || skip(c.via)) continue;
-    const w = c.via.includes('avenida') || c.via.includes('diagonal') ? 40
-      : c.via.includes('enlace') || c.via.includes('rampa') || c.via.includes('retorno') ? 24 : 22;
+    if (c.via.startsWith('diagonal')) {
+      // Diagonales reorganizadas: dejan de ser calzada que parte manzanas
+      // y quedan como paseo verde peatonal/bici entre rotondas y plaza.
+      ribbon(seg2(a, b), 30, 0x86b06a, 'vegetacion');
+      ribbon(seg2(a, b), 12, 0xd9c9a3, 'terreno');
+      dashAlong(seg2(a, b), { step: 34, len: 10, w: 3.2, color: 0x27ae60 });
+      const L = Math.hypot(b.x_m - a.x_m, b.z_m - a.z_m), n = Math.floor(L / 88);
+      for (let i = 1; i < n; i++) tree(a.x_m + (b.x_m - a.x_m) * i / n + 18, a.z_m + (b.z_m - a.z_m) * i / n + 18, 0.85);
+      continue;
+    }
+    const w = c.via.includes('avenida') ? STANDARD.laneUrban * 4
+      : c.via.includes('enlace') || c.via.includes('rampa') || c.via.includes('retorno') ? STANDARD.laneUrban * 2 + 4
+      : STANDARD.laneUrban * 2;
     if (c.via === 'ribera' || c.via === 'ribera_parque' || c.via === 'sendero_parque') {
       ribbon(seg2(a, b), 15, 0xcbbfa2, 'terreno');
       dashAlong(seg2(a, b), { step: 34, len: 10, w: 4, color: 0x27ae60 }); // carril bici
-    } else avenue(a, b, w, w >= 40);
+    } else avenue(a, b, w, w >= STANDARD.laneUrban * 4);
   }
   // Anillo interior curvo completo 2+2 con mediana.
   const innerIds = ['anillo_int_no', 'anillo_int_oeste', 'anillo_int_so', 'anillo_int_sur',
     'puente_anillo_sur', 'anillo_int_se', 'anillo_int_este', 'anillo_int_ne', 'puente_n1'];
   const inner = curve(innerIds.map((id) => ({ x: byId[id].x_m, z: byId[id].z_m, y: 2.8 })), true, 220);
-  ribbon(inner, 58, 0xb9ac92, 'carreteras', true);
-  ribbon(inner, 42, 0x33383d, 'carreteras', true);
+  ribbon(inner, STANDARD.laneUrban * 4 + 14, 0xb9ac92, 'carreteras', true);
+  ribbon(inner, STANDARD.laneUrban * 4, 0x33383d, 'carreteras', true); // 2+2 urbano
   ribbon(inner, 8, 0x6fae57, 'vegetacion', true);
-  dashAlong(inner, { offset: 11, step: 54 }); dashAlong(inner, { offset: -11, step: 54 });
-  vehiclesAlong(inner, 300, CAR_COLORS, 'coche', 11);
-  vehiclesAlong(inner, 900, [0xffc928, 0xffffff], 'bus', 11);
+  dashAlong(inner, { offset: STANDARD.laneUrban, step: 54 }); dashAlong(inner, { offset: -STANDARD.laneUrban, step: 54 });
+  vehiclesAlong(inner, 300, CAR_COLORS, 'coche', STANDARD.laneUrban);
+  vehiclesAlong(inner, 900, [0xffc928, 0xffffff], 'bus', STANDARD.laneUrban);
   // Autovía exterior curva completa, calzadas separadas y mediana verde.
   const outerIds = ['autovia_no', 'autovia_oeste', 'autovia_so', 'autovia_sur_oeste', 'intercambiador_sur',
     'autovia_sur_este', 'autovia_se', 'brazo_super_sur', 'superrotonda_este', 'brazo_super_no',
     'autovia_ne', 'autovia_norte'];
   const outer = curve(outerIds.map((id) => ({ x: byId[id].x_m, z: byId[id].z_m, y: 3.2 })), true, 260);
-  ribbon(outer, 76, 0x9db380, 'terreno', true);
-  ribbon(outer, 58, 0x2f3338, 'carreteras', true);
-  ribbon(outer, 12, 0x6fae57, 'vegetacion', true);
-  for (const off of [-21, -8, 8, 21]) dashAlong(outer, { offset: off, step: 62, len: 18 });
-  vehiclesAlong(outer, 260, CAR_COLORS, 'coche', 15);
-  vehiclesAlong(outer, 850, [0xffffff, 0xd23b2e], 'camion', 21);
+  const motorway = (pts, closed = false) => {
+    ribbon(pts, STANDARD.laneMotorway * 4 + 20, 0x9db380, 'terreno', closed);
+    ribbon(pts, STANDARD.laneMotorway * 4 + 8, 0x2f3338, 'carreteras', closed); // 2+2 + mediana
+    ribbon(pts, 8, 0x6fae57, 'vegetacion', closed);
+    for (const off of [-18, 18]) dashAlong(pts, { offset: off, step: 62, len: 18 });
+    vehiclesAlong(pts, 260, CAR_COLORS, 'coche', 11);
+    vehiclesAlong(pts, 850, [0xffffff, 0xd23b2e], 'camion', 25);
+  };
+  motorway(outer, true);
+  // Cierre del anillo este por fuera de la montaña: arco continuo desde
+  // autovia_ne hasta el borde este de la superrotonda.
+  const east = curve([{ x: byId.autovia_ne.x_m, z: byId.autovia_ne.z_m, y: 3.4 },
+    { x: 1450, z: -700, y: 3.4 }, { x: 1660, z: -430, y: 3.4 },
+    { x: 1710, z: -160, y: 3.4 }, { x: supEastX(byId), z: -60, y: 3.4 }], false, 120);
+  motorway(east);
+  sign(1510, -660, 0x1e7d46); // preseñalización del cierre este
   // Serpentina de montaña elevada sobre la ladera, con quitamiedos.
   const serp = curve(['acceso_montana_no', 'serpentina_oeste', 'mirador_cima', 'serpentina_este', 'descenso_montana_ne']
     .map((id, i) => ({ x: byId[id].x_m, z: byId[id].z_m, y: 26 + i * 22 - (i > 2 ? (i - 2) * 34 : 0) })), false, 160);
-  ribbon(serp, 30, 0x8d7c5f, 'terreno');
-  ribbon(serp, 21, 0x33383d);
+  ribbon(serp, 38, 0x8d7c5f, 'terreno');
+  ribbon(serp, STANDARD.laneUrban * 2, 0x33383d); // calle de montaña 1+1, se mantiene
   dashAlong(serp, { step: 50, len: 13, color: 0xffc928 });
-  vehiclesAlong(serp, 520, CAR_COLORS, 'coche', 5);
+  vehiclesAlong(serp, 520, CAR_COLORS, 'coche', STANDARD.laneUrban / 2);
   // Rotondas interiores con isla, ceda, cebra y semáforo en accesos.
   for (const n of nodos.nodos.filter((x) => x.tipo === 'rotonda')) {
     ring('rotondas', 36, 64, 0x33383d, n.x_m, n.z_m, 3.4);
@@ -557,38 +615,38 @@ function buildRoads(nodos, zonas) {
   const sup = byId.superrotonda_este;
   if (sup) {
     const deckY = 15;
-    ring('rotondas', 150, 262, 0x3d434a, sup.x_m, sup.z_m, deckY);
-    ring('horizontal', 204, 207, 0xffffff, sup.x_m, sup.z_m, deckY + 1.4);
-    ring('horizontal', 256, 259, 0xffffff, sup.x_m, sup.z_m, deckY + 1.4);
-    ring('horizontal', 153, 156, 0xffffff, sup.x_m, sup.z_m, deckY + 1.4);
-    ring('rotondas', 258, 262, 0xd8dde2, sup.x_m, sup.z_m, deckY + 7); // quitamiedos
-    ring('rotondas', 150, 154, 0xd8dde2, sup.x_m, sup.z_m, deckY + 7);
+    ring('rotondas', 190, 232, 0x3d434a, sup.x_m, sup.z_m, deckY); // tablero de 3 carriles estándar
+    ring('horizontal', 209, 212, 0xffffff, sup.x_m, sup.z_m, deckY + 1.4);
+    ring('horizontal', 227, 230, 0xffffff, sup.x_m, sup.z_m, deckY + 1.4);
+    ring('horizontal', 193, 196, 0xffffff, sup.x_m, sup.z_m, deckY + 1.4);
+    ring('rotondas', 228, 232, 0xd8dde2, sup.x_m, sup.z_m, deckY + 7); // quitamiedos
+    ring('rotondas', 190, 194, 0xd8dde2, sup.x_m, sup.z_m, deckY + 7);
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2;
-      streetLamp(sup.x_m + Math.cos(a) * 250, sup.z_m + Math.sin(a) * 250, deckY); }
-    for (const [r, h] of [[262, deckY], [150, deckY]]) {
+      streetLamp(sup.x_m + Math.cos(a) * 224, sup.z_m + Math.sin(a) * 224, deckY); }
+    for (const [r, h] of [[232, deckY], [190, deckY]]) {
       const skirt = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * S, h * S, 64, 1, true),
         mat(0x9aa0a6, { side: THREE.DoubleSide }));
       skirt.position.copy(P(sup.x_m, sup.z_m, h * S / 2)); groups.rotondas.add(skirt);
     }
-    disc('terreno', 148, 0x7db35f, sup.x_m, sup.z_m, 2, 48);
+    disc('terreno', 188, 0x7db35f, sup.x_m, sup.z_m, 2, 48);
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2;
-      tree(sup.x_m + Math.cos(a) * 95, sup.z_m + Math.sin(a) * 95, 1);
+      tree(sup.x_m + Math.cos(a) * 120, sup.z_m + Math.sin(a) * 120, 1);
       const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, deckY * S, 8), mat(0xb9bec5));
-      pillar.position.copy(P(sup.x_m + Math.cos(a) * 206, sup.z_m + Math.sin(a) * 206, deckY * S / 2));
+      pillar.position.copy(P(sup.x_m + Math.cos(a) * 211, sup.z_m + Math.sin(a) * 211, deckY * S / 2));
       pillar.castShadow = true; groups.rotondas.add(pillar);
       const ca = a + 0.22;
-      vehicle(sup.x_m + Math.cos(ca) * 206, sup.z_m + Math.sin(ca) * 206, ca + Math.PI / 2,
+      vehicle(sup.x_m + Math.cos(ca) * 211, sup.z_m + Math.sin(ca) * 211, ca + Math.PI / 2,
         CAR_COLORS[i % CAR_COLORS.length], 'coche', deckY + 1);
     }
     for (const id of ['brazo_super_no', 'brazo_super_oeste', 'portal_este', 'brazo_super_sur', 'brazo_super_so_servicio']) {
       const b = byId[id]; if (!b) continue;
       const ang = Math.atan2(b.z_m - sup.z_m, b.x_m - sup.x_m);
-      const edge = { x: sup.x_m + Math.cos(ang) * 238, z: sup.z_m + Math.sin(ang) * 238, y: deckY };
+      const edge = { x: sup.x_m + Math.cos(ang) * 218, z: sup.z_m + Math.sin(ang) * 218, y: deckY };
       const mid = { x: (edge.x + b.x_m) / 2 + Math.cos(ang + Math.PI / 2) * 55,
                     z: (edge.z + b.z_m) / 2 + Math.sin(ang + Math.PI / 2) * 55, y: deckY * 0.45 };
       const ramp = curve([edge, mid, { x: b.x_m, z: b.z_m, y: 3 }], false, 42);
-      ribbon(ramp, 40, 0x3d434a);
+      ribbon(ramp, STANDARD.laneUrban * 2 + 4, 0x3d434a);
       dashAlong(ramp, { step: 52 });
       sign(b.x_m, b.z_m + 34, 0x1e7d46);
     }
@@ -626,7 +684,7 @@ async function init() {
   console.info('Ruls-dgt siguiente', mundo.nombre, mundo.version, nodos.nodos.length, 'nodos',
     nodos.conexiones.length, 'conexiones', senalizacion.vertical.length, 'señales verticales');
   const byId = Object.fromEntries(nodos.nodos.map((n) => [n.id, n]));
-  buildTerrain(); buildWater(byId); buildCity(byId); buildRoads(nodos, zonas);
+  buildTerrain(byId); buildWater(byId); buildCity(byId); buildRoads(nodos, zonas);
   flushBuckets(); flushInstances(); fillZones(zonas, reglas);
 }
 init().catch((e) => {
