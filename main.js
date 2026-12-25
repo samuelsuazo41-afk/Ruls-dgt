@@ -1,4 +1,8 @@
-// Ruls-dgt v1.2 — visor low poly de Diamond City acercado a la maqueta final.
+// Ruls-dgt — siguiente visor low poly tras la 1.8/1.9 de Samuel.
+// Fidelidad a la maqueta final y a la navideña: paleta cálida de manzanas
+// Barcelona, montaña verde facetada con mirador iluminado, plaza-fuente con
+// arbolado y farolas, puentes con arco y barcas, base de maqueta de madera
+// y modo noche cálido. Urbano todo alrededor, también fuera del anillo interior.
 // Urbano estilo Barcelona todo alrededor: manzanas con chaflán y patio en los
 // cuatro cuadrantes, calles locales con entrada/salida por bloque, anillos
 // curvos completos, superrotonda elevada este, montaña norte con serpentina,
@@ -45,7 +49,8 @@ sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.left = -32; sun.shadow.camera.right = 32;
 sun.shadow.camera.top = 32; sun.shadow.camera.bottom = -32;
 sun.shadow.camera.far = 110;
-scene.add(sun, new THREE.HemisphereLight(0xdff2ff, 0x8a7a5c, 0.95));
+const hemi = new THREE.HemisphereLight(0xdff2ff, 0x8a7a5c, 0.95);
+scene.add(sun, hemi);
 
 const LAYERS = [
   ['terreno', 'Terreno y montaña'], ['agua', 'Agua (río y fuente)'],
@@ -78,7 +83,7 @@ function facadeTexture() {
   const g = c.getContext('2d');
   g.fillStyle = '#f4ead8'; g.fillRect(0, 0, 128, 128);
   for (let y = 10; y < 118; y += 22) for (let x = 8; x < 118; x += 20) {
-    g.fillStyle = (x + y) % 3 ? '#5d6b72' : '#7d8b90'; g.fillRect(x, y, 11, 14);
+    g.fillStyle = (x * 7 + y * 3) % 5 === 0 ? '#ffd98a' : (x + y) % 3 ? '#5d6b72' : '#7d8b90'; g.fillRect(x, y, 11, 14);
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, 11, 3);
   }
   const t = new THREE.CanvasTexture(c);
@@ -224,7 +229,14 @@ function flushInstances() {
   groups.trafico.add(body, cabin);
 }
 
-const lamps = [];
+const lamps = [], streetLampGlobes = [];
+function streetLamp(x, z, y = 0) {
+  bucketBox('farola', mat(0x3c4147), 4, 52, 4, x, z, y + 26, 0, 'vertical');
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffe2a8 }));
+  globe.position.copy(P(x, z, (y + 56) * S)); groups.vertical.add(globe);
+  streetLampGlobes.push(globe);
+}
 function sign(x, z, color, shape = 'circle') {
   bucketBox('poste', mat(0x777777), 3, 46, 3, x, z, 23, 0, 'vertical');
   if (shape === 'triangle') {
@@ -275,7 +287,8 @@ async function loadJSON(name) {
 // ---------- terreno, montaña, agua ----------
 function buildTerrain() {
   // Peana de maqueta: losa con laterales oscuros y tapa verde apagada.
-  box('terreno', 3950, 90, 3150, 0x4a4d4a, 150, 0, -46);
+  box('terreno', 4050, 55, 3250, 0x5d3d28, 150, 0, -72); // peana de madera
+  box('terreno', 3950, 90, 3150, 0x6b4a30, 150, 0, -46);
   const top = new THREE.Mesh(new THREE.PlaneGeometry(3950 * S, 3150 * S), mat(0x93b06e));
   top.rotation.x = -Math.PI / 2; top.position.copy(P(150, 0, 0.2 * S));
   top.receiveShadow = true; groups.terreno.add(top);
@@ -292,13 +305,24 @@ function buildTerrain() {
     const z = -1080 + Math.sin(i * 0.55) * 170 + rnd() * 130;
     const h = 110 + rnd() * 190 * Math.max(0.25, 1 - Math.abs(i - 16) / 19);
     const cone = new THREE.Mesh(new THREE.ConeGeometry((190 + rnd() * 150) * S, h * S, 6),
-      mat(i % 3 ? 0x8d7c5f : 0x77694f));
+      mat(i % 3 ? 0x4e7d4a : 0x3f6b45));
     cone.position.copy(P(x, z, h * S / 2)); cone.scale.z = 0.72;
     cone.castShadow = true; cone.receiveShadow = true; groups.terreno.add(cone);
     if (i % 2) tree(x + 80, z + 130, 1.25);
     if (i % 3) tree(x - 60, z + 190, 1.05);
   }
-  for (let i = 0; i < 130; i++) tree(-1500 + rnd() * 3300, -1450 + rnd() * 500, 0.9 + rnd() * 0.6);
+  for (let i = 0; i < 190; i++) tree(-1500 + rnd() * 3300, -1450 + rnd() * 560, 0.9 + rnd() * 0.6);
+  // Cima del mirador (60,-1280): colina verde, ermita iluminada y antena,
+  // como la montaña de la maqueta navideña.
+  const cima = new THREE.Mesh(new THREE.ConeGeometry(3.4, 2.5, 7), mat(0x47784a));
+  cima.position.copy(P(60, -1280, 1.25)); cima.castShadow = true; groups.terreno.add(cima);
+  bucketBox('ermita', mat(0xf0dfc2), 74, 42, 54, 95, -1280, 268, 0, 'edificios');
+  bucketBox('ermitaTejado', mat(0xa85f4a), 84, 12, 64, 95, -1280, 295, 0, 'edificios');
+  bucketBox('torre', mat(0xf6ead2), 24, 105, 24, 48, -1280, 300, 0, 'edificios');
+  const aguja = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.75, 6), mat(0x8a5a44));
+  aguja.position.copy(P(48, -1280, 3.9)); groups.edificios.add(aguja);
+  bucketBox('antena', mat(0xd23b2e), 7, 130, 7, -55, -1300, 300, 0, 'vertical');
+  bucketBox('antenaBlanca', mat(0xffffff), 9, 22, 9, -55, -1300, 330, 0, 'vertical');
 }
 function buildWater(byId) {
   // Río norte-sur con orillas de piedra; solo se cruza por los puentes.
@@ -307,7 +331,16 @@ function buildWater(byId) {
   disc('agua', 34, 0x35a6d8, 0, 0, 3, 40);
   const jet = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.62, 10), mat(0xd8f4ff));
   jet.position.copy(P(0, 0, 0.36)); groups.agua.add(jet);
+  ring('terreno', 62, 92, 0xc9a189, 0, 0, 2.4); ring('terreno', 104, 132, 0xb7a582, 0, 0, 2.4);
+  tree(86, -72, 2.1); // gran árbol de la plaza, junto a la fuente
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; streetLamp(Math.cos(a) * 128, Math.sin(a) * 128); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.4; tree(Math.cos(a) * 112, Math.sin(a) * 112, 0.95); }
   disc('agua', 55, 0x7fb8c9, 820, 520, 1.6, 30); // lámina junto al estadio, como en la maqueta
+  // Barcas en el río.
+  for (const z of [-430, 300, 840]) {
+    bucketBox('barca', mat(0x8a5a3a), 30, 8, 62, (z % 2 ? -14 : 14), z, 6, 0.12, 'agua');
+    bucketBox('barcaCabina', mat(0xf2e6cf), 20, 12, 26, (z % 2 ? -14 : 14), z, 15, 0.12, 'agua');
+  }
   // Puentes con tablero, barandillas y pilares.
   for (const id of ['puente_n1', 'puente_n2', 'puente_diagonal', 'puente_plaza_sur',
                     'puente_avenida_ew', 'puente_parque_1', 'puente_parque_2', 'puente_anillo_sur']) {
@@ -317,11 +350,13 @@ function buildWater(byId) {
     bucketBox('barandilla', mat(0x6d7278), 190, 7, 4, n.x_m, n.z_m + 20, 15, 0, 'carreteras');
     bucketBox('pilarPuente', mat(0x8d8d84), 16, 14, 30, n.x_m - 42, n.z_m, 0, 0, 'carreteras');
     bucketBox('pilarPuente', mat(0x8d8d84), 16, 14, 30, n.x_m + 42, n.z_m, 0, 0, 'carreteras');
+    bucketBox('arcoPuente', mat(0xb0a08a), 86, 7, 36, n.x_m - 48, n.z_m, 13, 0, 'carreteras');
+    bucketBox('arcoPuente', mat(0xb0a08a), 86, 7, 36, n.x_m + 48, n.z_m, 13, 0, 'carreteras');
   }
 }
 
 // ---------- manzanas Barcelona ----------
-const PALETTE = [0xe6dbc4, 0xdccdb2, 0xefe4cd, 0xd3c0a0, 0xe9d9bd];
+const PALETTE = [0xe8dcc0, 0xd9b48f, 0xc96f5a, 0xe3c9a8, 0xb85c4e, 0xead9b8, 0xd08a68];
 function manzana(cx, cz, rot = 0) {
   const size = 112, chamfer = 24, depth = 24, inner = size - depth * 2;
   // Pavimento octogonal con chaflanes.
@@ -342,7 +377,7 @@ function manzana(cx, cz, rot = 0) {
   for (const [lx, lz, w, d] of sides) {
     const [x, z] = at(lx, lz), hh = height * (0.82 + rnd() * 0.36);
     bucketBox('fachada' + tone, facadeMat(tone), w, hh, d, x, z, hh / 2, -rot);
-    bucketBox('tejado', mat(0xa89478), w + 3, 4, d + 3, x, z, hh + 2, -rot);
+    bucketBox(rnd() > 0.5 ? 'tejado' : 'tejado2', mat(rnd() > 0.5 ? 0xa85f4a : 0x8f7a5e), w + 3, 4, d + 3, x, z, hh + 2, -rot);
   }
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const [x, z] = at(sx * (h - chamfer / 2 - 4), sz * (h - chamfer / 2 - 4));
@@ -352,7 +387,7 @@ function manzana(cx, cz, rot = 0) {
   }
   disc('vegetacion', inner / 2 - 4, 0x7fae62, cx, cz, 1.9, 24); // patio interior
   tree(cx + (rnd() - 0.5) * 30, cz + (rnd() - 0.5) * 30, 0.85);
-  if (rnd() > 0.5) tree(cx + h + 14, cz + h + 14, 0.9); // arbolado de acera
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) if (rnd() > 0.35) tree(cx + sx * (h + 13), cz + sz * (h + 13), 0.82); // aceras
 }
 function buildCity(byId) {
   const diagonals = [[byId.rotonda_no, byId.plaza_fuente], [byId.rotonda_ne, byId.plaza_fuente],
@@ -388,7 +423,21 @@ function buildCity(byId) {
     for (let gx = -924; gx <= 924; gx += 66) if ((gx / 1060) ** 2 + ((gz - 80) / 850) ** 2 < 1 && !(gx > 90 && gz > 540) && Math.abs(gx) > 70) pts.push({ x: gx, z: gz, y: 2.2 });
     if (pts.length > 2) { ribbon(pts, 26, 0xb9ac92); ribbon(pts, 19, 0x3a3f45, 'carreteras'); dashAlong(pts, { step: 58, len: 11, w: 1.8 }); }
   }
-  console.info('Ruls-dgt v1.2 manzanas Barcelona:', blocks);
+  // Urbano también entre anillo interior y autovía: banda de manzanas
+  // todo alrededor, sin invadir superrotonda, polígono, estadio ni parque.
+  let outerBlocks = 0;
+  for (let gx = -1188; gx <= 1188; gx += 132) for (let gz = -726; gz <= 858; gz += 132) {
+    const innerE = (gx / 1040) ** 2 + ((gz - 80) / 830) ** 2;
+    const outerE = (gx / 1330) ** 2 + ((gz - 40) / 1045) ** 2;
+    if (innerE < 1.22 || outerE > 1 || Math.abs(gx) < 190) continue;
+    if (gx > 900 && Math.abs(gz) < 460) continue;              // superrotonda este
+    if (gx < -640 && gz > 380) continue;                       // polígono SO
+    if (gx > 760 && gz > 400) continue;                        // estadio/servicio
+    if (gx > 60 && gz > 540) continue;                         // parque sur
+    if (gz < -560) continue;                                   // ladera montaña
+    manzana(gx, gz, 0); outerBlocks++;
+  }
+  console.info('Ruls-dgt manzanas Barcelona:', blocks, '+ banda exterior', outerBlocks);
   // Polígono SO: naves, muelles y camiones de carga/descarga.
   for (let i = 0; i < 6; i++) {
     const x = -1060 + (i % 3) * 215, z = 520 + Math.floor(i / 3) * 210;
@@ -441,7 +490,7 @@ function avenue(a, b, width, median = true) {
   if (median) {
     ribbon(pts, 9, 0x6fae57, 'vegetacion');
     const L = Math.hypot(b.x_m - a.x_m, b.z_m - a.z_m), n = Math.floor(L / 95);
-    for (let i = 1; i < n; i++) tree(a.x_m + (b.x_m - a.x_m) * i / n, a.z_m + (b.z_m - a.z_m) * i / n, 0.85);
+    for (let i = 1; i < n; i++) { const lx = a.x_m + (b.x_m - a.x_m) * i / n, lz = a.z_m + (b.z_m - a.z_m) * i / n; tree(lx, lz, 0.85); if (i % 2) streetLamp(lx + 14, lz + 14); }
     dashAlong(pts, { offset: width / 4, step: 52 }); dashAlong(pts, { offset: -width / 4, step: 52 });
   } else dashAlong(pts, { step: 48 });
   vehiclesAlong(pts, 340, CAR_COLORS, 'coche', width / 4);
@@ -512,6 +561,10 @@ function buildRoads(nodos, zonas) {
     ring('horizontal', 204, 207, 0xffffff, sup.x_m, sup.z_m, deckY + 1.4);
     ring('horizontal', 256, 259, 0xffffff, sup.x_m, sup.z_m, deckY + 1.4);
     ring('horizontal', 153, 156, 0xffffff, sup.x_m, sup.z_m, deckY + 1.4);
+    ring('rotondas', 258, 262, 0xd8dde2, sup.x_m, sup.z_m, deckY + 7); // quitamiedos
+    ring('rotondas', 150, 154, 0xd8dde2, sup.x_m, sup.z_m, deckY + 7);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2;
+      streetLamp(sup.x_m + Math.cos(a) * 250, sup.z_m + Math.sin(a) * 250, deckY); }
     for (const [r, h] of [[262, deckY], [150, deckY]]) {
       const skirt = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * S, h * S, 64, 1, true),
         mat(0x9aa0a6, { side: THREE.DoubleSide }));
@@ -570,7 +623,7 @@ function fillZones(zonas, reglas) {
 async function init() {
   const [mundo, zonas, nodos, senalizacion, reglas] = await Promise.all(
     ['mundo', 'zonas', 'nodos', 'senalizacion', 'reglas_dgt'].map(loadJSON));
-  console.info('Ruls-dgt v1.2', mundo.nombre, mundo.version, nodos.nodos.length, 'nodos',
+  console.info('Ruls-dgt siguiente', mundo.nombre, mundo.version, nodos.nodos.length, 'nodos',
     nodos.conexiones.length, 'conexiones', senalizacion.vertical.length, 'señales verticales');
   const byId = Object.fromEntries(nodos.nodos.map((n) => [n.id, n]));
   buildTerrain(); buildWater(byId); buildCity(byId); buildRoads(nodos, zonas);
@@ -592,9 +645,11 @@ btn('vTop').addEventListener('click', () => setView(true));
 let night = false;
 btn('vNight').addEventListener('click', () => {
   night = !night; btn('vNight').classList.toggle('on', night);
-  scene.background.set(night ? 0x0d1b2e : 0xbfe0ee);
-  scene.fog.color.set(night ? 0x0d1b2e : 0xbfe0ee);
-  sun.intensity = night ? 0.55 : 2.7;
+  scene.background.set(night ? 0x2a1428 : 0xbfe0ee); // noche cálida granate
+  scene.fog.color.set(night ? 0x2a1428 : 0xbfe0ee);
+  sun.intensity = night ? 0.5 : 2.7; sun.color.set(night ? 0xbcd2ff : 0xfff2dd);
+  hemi.intensity = night ? 0.42 : 0.95;
+  for (const g of streetLampGlobes) g.material.color.set(night ? 0xffc46b : 0xffe2a8);
 });
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
