@@ -161,6 +161,15 @@ const curve = (pts, closed = false, seg = 140) =>
   new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p.x, p.y || 0, p.z)), closed, 'catmullrom', 0.55)
     .getPoints(seg).map((v) => ({ x: v.x, z: v.z, y: v.y }));
 const seg2 = (a, b, y = 2.5) => [{ x: a.x_m ?? a.x, z: a.z_m ?? a.z, y }, { x: b.x_m ?? b.x, z: b.z_m ?? b.z, y }];
+// Serpentina de montaña 1+1: subida con curvas cerradas hasta el mirador
+// de la cima y bajada por el este, como la referencia de Samuel.
+const MOUNTAIN_ROAD = [
+  { x: -820, z: -760, y: 8 }, { x: -690, z: -900, y: 24 }, { x: -830, z: -1010, y: 40 },
+  { x: -610, z: -1085, y: 56 }, { x: -735, z: -1205, y: 72 }, { x: -455, z: -1265, y: 88 },
+  { x: -300, z: -1160, y: 104 }, { x: -105, z: -1245, y: 120 }, { x: 60, z: -1280, y: 128 },
+  { x: 255, z: -1190, y: 116 }, { x: 390, z: -1285, y: 100 }, { x: 620, z: -1120, y: 80 },
+  { x: 790, z: -1010, y: 58 }, { x: 900, z: -910, y: 36 }, { x: 980, z: -820, y: 14 }
+];
 
 // Marcas viales, árboles y vehículos instanciados.
 const dashes = [], trees = [], cars = [];
@@ -311,8 +320,7 @@ function buildTerrain(byId = {}) {
   // Montaña norte limpia: se mantiene la calle que la cruza (serpentina),
   // pero ningún cono ni árbol invade su calzada ni el anillo este/norte.
   const nodePt = (id) => byId[id] ? { x: byId[id].x_m, z: byId[id].z_m } : null;
-  const serpPts = ['acceso_montana_no', 'serpentina_oeste', 'mirador_cima', 'serpentina_este', 'descenso_montana_ne']
-    .map(nodePt).filter(Boolean);
+  const serpPts = MOUNTAIN_ROAD;
   const ringPts = ['autovia_no', 'autovia_norte', 'autovia_ne'].map(nodePt).filter(Boolean);
   const eastArc = [{ x: 1180, z: -620 }, { x: 1450, z: -700 }, { x: 1660, z: -430 }, { x: 1710, z: -160 }, { x: 1652, z: -60 }];
   const corridors = [];
@@ -323,7 +331,7 @@ function buildTerrain(byId = {}) {
     const x = -1120 + i * 58 + rnd() * 46;
     const z = -1240 + Math.sin(i * 0.5) * 130 + rnd() * 90;
     const r = 105 + rnd() * 85;
-    if (!clearOfRoads(x, z, r * 0.62 + 52)) continue; // la montaña no pilla la carretera
+    if (!clearOfRoads(x, z, r * 0.72 + 78)) continue; // la montaña no pilla la carretera
     const h = 105 + rnd() * 175 * Math.max(0.25, 1 - Math.abs(i - 17) / 21);
     const cone = new THREE.Mesh(new THREE.ConeGeometry(r * S, h * S, 6),
       mat(i % 3 ? 0x4e7d4a : 0x3f6b45));
@@ -334,7 +342,7 @@ function buildTerrain(byId = {}) {
   }
   for (let i = 0; i < 190; i++) {
     const x = -1550 + rnd() * 3000, z = -1520 + rnd() * 520;
-    if (clearOfRoads(x, z, 46)) tree(x, z, 0.9 + rnd() * 0.6);
+    if (clearOfRoads(x, z, 62)) tree(x, z, 0.9 + rnd() * 0.6);
   }
   // Cima y ermita al norte de la serpentina, sin invadirla.
   const cima = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.5, 7), mat(0x47784a));
@@ -414,9 +422,6 @@ function manzana(cx, cz, rot = 0) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) if (rnd() > 0.35) tree(cx + sx * (bh + 18), cz + sz * (bh + 18), 0.82); // arbolado en la acera libre
 }
 function buildCity(byId) {
-  const diagonals = [[byId.rotonda_no, byId.plaza_fuente], [byId.rotonda_ne, byId.plaza_fuente],
-    [byId.plaza_fuente, byId.rotonda_centro_sur_oeste], [byId.plaza_fuente, byId.rotonda_este_fuente]]
-    .filter(([a, b]) => a && b).map(([a, b]) => [{ x: a.x_m, z: a.z_m }, { x: b.x_m, z: b.z_m }]);
   const roundabouts = Object.values(byId).filter((n) => n.tipo === 'rotonda');
   const free = (x, z) => {
     if (Math.abs(x) < 122) return false;                                  // río
@@ -427,7 +432,6 @@ function buildCity(byId) {
     if (x > 90 && z > 540) return false;                                  // parque sur
     if (x < -690 && z > 400) return false;                                // polígono SO
     if (x > 820 && z > 430) return false;                                 // estadio/servicio SE
-    if (diagonals.some(([a, b]) => distToSeg(x, z, a, b) < 96)) return false; // paseo diagonal, sin calzada
     if (roundabouts.some((n) => Math.hypot(x - n.x_m, z - n.z_m) < 126)) return false;
     return true;
   };
@@ -534,21 +538,13 @@ function avenue(a, b, width, median = true) {
 const supEastX = (byId) => (byId.superrotonda_este ? byId.superrotonda_este.x_m + 232 : 1652);
 function buildRoads(nodos, zonas) {
   const byId = Object.fromEntries(nodos.nodos.map((n) => [n.id, n]));
-  const skip = (via) => via.startsWith('autovia_anillo') || via.startsWith('autovia_tramo') ||
+  const removed = new Set(['avenida_mediana_no', 'avenida_mediana_ne', 'avenida_ew_sur']);
+  const skip = (via) => via.startsWith('diagonal') || removed.has(via) ||
+    via.startsWith('autovia_anillo') || via.startsWith('autovia_tramo') ||
     via.startsWith('anillo_interior') || via === 'serpentina_montana' || via.startsWith('superrotonda_brazo');
   for (const c of nodos.conexiones) {
     const a = byId[c.desde], b = byId[c.hasta];
     if (!a || !b || skip(c.via)) continue;
-    if (c.via.startsWith('diagonal')) {
-      // Diagonales reorganizadas: dejan de ser calzada que parte manzanas
-      // y quedan como paseo verde peatonal/bici entre rotondas y plaza.
-      ribbon(seg2(a, b), 30, 0x86b06a, 'vegetacion');
-      ribbon(seg2(a, b), 12, 0xd9c9a3, 'terreno');
-      dashAlong(seg2(a, b), { step: 34, len: 10, w: 3.2, color: 0x27ae60 });
-      const L = Math.hypot(b.x_m - a.x_m, b.z_m - a.z_m), n = Math.floor(L / 88);
-      for (let i = 1; i < n; i++) tree(a.x_m + (b.x_m - a.x_m) * i / n + 18, a.z_m + (b.z_m - a.z_m) * i / n + 18, 0.85);
-      continue;
-    }
     const w = c.via.includes('avenida') ? STANDARD.laneUrban * 4
       : c.via.includes('enlace') || c.via.includes('rampa') || c.via.includes('retorno') ? STANDARD.laneUrban * 2 + 4
       : STANDARD.laneUrban * 2;
@@ -588,13 +584,23 @@ function buildRoads(nodos, zonas) {
     { x: 1710, z: -160, y: 3.4 }, { x: supEastX(byId), z: -60, y: 3.4 }], false, 120);
   motorway(east);
   sign(1510, -660, 0x1e7d46); // preseñalización del cierre este
-  // Serpentina de montaña elevada sobre la ladera, con quitamiedos.
-  const serp = curve(['acceso_montana_no', 'serpentina_oeste', 'mirador_cima', 'serpentina_este', 'descenso_montana_ne']
-    .map((id, i) => ({ x: byId[id].x_m, z: byId[id].z_m, y: 26 + i * 22 - (i > 2 ? (i - 2) * 34 : 0) })), false, 160);
-  ribbon(serp, 38, 0x8d7c5f, 'terreno');
-  ribbon(serp, STANDARD.laneUrban * 2, 0x33383d); // calle de montaña 1+1, se mantiene
-  dashAlong(serp, { step: 50, len: 13, color: 0xffc928 });
-  vehiclesAlong(serp, 520, CAR_COLORS, 'coche', STANDARD.laneUrban / 2);
+  // Serpentina de montaña 1+1 con mirador en la cima: calzada de doble
+  // sentido, línea central, bordes, quitamiedos y plataforma de mirador.
+  const serp = curve(MOUNTAIN_ROAD, false, 260);
+  ribbon(serp, 46, 0x8d7c5f, 'terreno'); // talud/muro de contención
+  ribbon(serp, STANDARD.laneUrban * 2 + 8, 0xb9ac92); // arcenes
+  ribbon(serp, STANDARD.laneUrban * 2, 0x33383d); // 1+1, un carril por sentido
+  dashAlong(serp, { step: 46, len: 14, w: 2.6, color: 0xffc928 });
+  dashAlong(serp, { step: 30, len: 24, w: 2.2, offset: STANDARD.laneUrban - 1 });
+  dashAlong(serp, { step: 30, len: 24, w: 2.2, offset: -STANDARD.laneUrban + 1 });
+  vehiclesAlong(serp, 620, CAR_COLORS, 'coche', STANDARD.laneUrban / 2);
+  const mir = byId.mirador_cima || { x_m: 60, z_m: -1280 };
+  disc('carreteras', 58, 0x454b52, mir.x_m, mir.z_m - 58, 126, 36); // explanada del mirador
+  ring('horizontal', 50, 54, 0xffffff, mir.x_m, mir.z_m - 58, 128);
+  for (let i = -2; i <= 2; i++) vehicle(mir.x_m + i * 22, mir.z_m - 76, 0, CAR_COLORS[i + 2], 'coche', 128);
+  streetLamp(mir.x_m - 48, mir.z_m - 42, 126); streetLamp(mir.x_m + 48, mir.z_m - 42, 126);
+  sign(mir.x_m + 72, mir.z_m - 24, 0x1e7d46);
+  label('Mirador · 40', mir.x_m, mir.z_m - 70, 205);
   // Rotondas interiores con isla, ceda, cebra y semáforo en accesos.
   for (const n of nodos.nodos.filter((x) => x.tipo === 'rotonda')) {
     ring('rotondas', 36, 64, 0x33383d, n.x_m, n.z_m, 3.4);
